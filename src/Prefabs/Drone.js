@@ -1,6 +1,27 @@
 import * as THREE from 'three';
 
 // ========================================
+// IMAGEM DO DRONE (carregada uma só vez)
+// Também é usada pela Drone-Mãe (DroneBoss.js)
+// ========================================
+
+let texturaDrone = null;
+
+export function obterTexturaDrone() {
+
+    if (!texturaDrone) {
+
+        texturaDrone = new THREE.TextureLoader().load(
+            '/assets/images/drone.png'
+        );
+
+        texturaDrone.colorSpace = THREE.SRGBColorSpace;
+    }
+
+    return texturaDrone;
+}
+
+// ========================================
 // DRONE DE SEGURANÇA (Nível 2)
 // ----------------------------------------
 // - Voa de um lado para o outro e sobe/desce
@@ -28,8 +49,8 @@ export default class Drone {
         this.y = y;
 
         // Usados pelo BulletManager e GameManager
-        this.largura = 0.8;
-        this.altura = 0.6;
+        this.largura = 0.95;
+        this.altura = 0.65;
 
         this.vidaMaxima = vidaMaxima;
         this.vida = vidaMaxima;
@@ -60,47 +81,60 @@ export default class Drone {
 
         this.objeto = new THREE.Group();
 
+        // Grupo que vira para o lado do jogador
+        this.visual = new THREE.Group();
+
+        // Imagem do drone (proporção 640 x 404)
+        this.larguraImagem = 1.15;
+        this.alturaImagem = this.larguraImagem * (404 / 640);
+
+        const geometria = new THREE.PlaneGeometry(
+            this.larguraImagem,
+            this.alturaImagem
+        );
+
         this.materialCorpo = new THREE.MeshBasicMaterial({
-            color: 0x3a4a63,
-            transparent: true
+            map: obterTexturaDrone(),
+            transparent: true,
+            depthWrite: false
         });
 
-        // Corpo
-        const corpo = new THREE.Mesh(
-            new THREE.CircleGeometry(0.35, 24),
-            this.materialCorpo
-        );
+        const imagem = new THREE.Mesh(geometria, this.materialCorpo);
 
-        corpo.scale.y = 0.75;
-
-        // Olho
-        this.materialOlho = new THREE.MeshBasicMaterial({
-            color: 0xff304f
+        // Cópia por cima, a branco, para piscar quando leva dano
+        this.materialBrilho = new THREE.MeshBasicMaterial({
+            map: obterTexturaDrone(),
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
         });
 
-        this.olho = new THREE.Mesh(
-            new THREE.CircleGeometry(0.11, 16),
-            this.materialOlho
+        const brilho = new THREE.Mesh(geometria, this.materialBrilho);
+        brilho.position.z = 0.01;
+
+        // Luz laranja no olho (aviso antes de disparar)
+        this.materialAviso = new THREE.MeshBasicMaterial({
+            color: 0xffa500,
+            transparent: true,
+            opacity: 0
+        });
+
+        this.aviso = new THREE.Mesh(
+            new THREE.CircleGeometry(this.larguraImagem * 0.06, 16),
+            this.materialAviso
         );
 
-        this.olho.position.z = 0.02;
+        this.aviso.position.set(
+            this.larguraImagem * 0.149,
+            -this.alturaImagem * 0.045,
+            0.02
+        );
 
-        // Hélices
-        this.helices = [];
+        this.visual.add(imagem, brilho, this.aviso);
 
-        for (const lado of [-1, 1]) {
-
-            const helice = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.5, 0.06),
-                new THREE.MeshBasicMaterial({ color: 0x9aa6b8 })
-            );
-
-            helice.position.set(lado * 0.35, 0.32, 0.01);
-
-            this.helices.push(helice);
-        }
-
-        // Barra de vida
+        // Barra de vida (não vira com o drone)
         this.larguraBarra = 0.8;
 
         this.barraFundo = new THREE.Mesh(
@@ -118,9 +152,7 @@ export default class Drone {
         this.barraVida.position.set(0, 0.6, 0.25);
 
         this.objeto.add(
-            corpo,
-            this.olho,
-            ...this.helices,
+            this.visual,
             this.barraFundo,
             this.barraVida
         );
@@ -178,6 +210,8 @@ export default class Drone {
                 this.materialCorpo.opacity =
                     Math.max(0, this.tempoMorte / 0.6);
 
+                this.materialAviso.opacity = 0;
+
                 if (this.tempoMorte <= 0) {
                     this.cena.remove(this.objeto);
                 }
@@ -197,31 +231,28 @@ export default class Drone {
 
         this.objeto.position.set(this.x, this.y, 0.65);
 
-        // Hélices a "rodar"
-        for (const helice of this.helices) {
-            helice.scale.x = 0.4 + Math.abs(Math.sin(this.tempo * 30));
-        }
+        // Pequeno balanço enquanto voa
+        this.visual.rotation.z = Math.sin(this.tempo * 3) * 0.08;
 
-        // Olho segue o jogador
+        // Virar para o lado do jogador
         const dx = posicaoJogador.x - this.x;
         const dy = posicaoJogador.y - this.y;
         const distancia = Math.hypot(dx, dy);
 
-        this.olho.position.x = (dx / (distancia || 1)) * 0.15;
-        this.olho.position.y = (dy / (distancia || 1)) * 0.08;
+        this.direcao = dx < 0 ? -1 : 1;
+        this.visual.scale.x = this.direcao;
 
-        // Piscar antes de disparar
+        // Piscar o olho a laranja antes de disparar
         this.tempoDisparo -= delta;
 
         const aAvisar =
             distancia < this.alcance &&
             this.tempoDisparo < 0.4;
 
-        this.materialOlho.color.setHex(
+        this.materialAviso.opacity =
             aAvisar && Math.floor(this.tempo * 14) % 2 === 0
-                ? 0xffa500
-                : 0xff304f
-        );
+                ? 0.9
+                : 0;
 
         if (distancia < this.alcance && this.tempoDisparo <= 0) {
 
@@ -232,9 +263,9 @@ export default class Drone {
         // Piscar a branco quando leva dano
         if (this.tempoDano > 0) {
             this.tempoDano -= delta;
-            this.materialCorpo.color.setHex(0xffffff);
+            this.materialBrilho.opacity = 0.7;
         } else {
-            this.materialCorpo.color.setHex(0x3a4a63);
+            this.materialBrilho.opacity = 0;
         }
     }
 
@@ -244,18 +275,24 @@ export default class Drone {
 
     disparar(alvo) {
 
-        const dx = alvo.x - this.x;
-        const dy = alvo.y - this.y;
-        const distancia = Math.hypot(dx, dy) || 1;
-
         const objeto = new THREE.Mesh(
             this.geometriaProjetil,
             new THREE.MeshBasicMaterial({ color: 0xff8a3d })
         );
 
-        objeto.position.set(this.x, this.y, 1.1);
+        // Sair da ponta da arma (por baixo do drone)
+        const origemX = this.x +
+            (this.direcao ?? 1) * this.larguraImagem * 0.18;
+
+        const origemY = this.y - this.alturaImagem * 0.42;
+
+        objeto.position.set(origemX, origemY, 1.1);
 
         this.cena.add(objeto);
+
+        const dx = alvo.x - origemX;
+        const dy = alvo.y - origemY;
+        const distancia = Math.hypot(dx, dy) || 1;
 
         this.projeteis.push({
             objeto,

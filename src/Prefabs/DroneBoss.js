@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 
-import Drone from './Drone.js';
+import Drone, { obterTexturaDrone } from './Drone.js';
 
 // ========================================
 // BOSS DO NÍVEL 2 - "DRONE-MÃE"
 // ----------------------------------------
-// Uma nave grande que controla os drones.
+// Um drone gigante que controla os drones pequenos
+// (usa a mesma imagem, maior: drone.png).
 //
 // Ataques (em rotação):
 //   drones    -> lança drones pequenos que disparam
@@ -21,10 +22,10 @@ import Drone from './Drone.js';
 // por isso funciona com o BulletManager e GameManager.
 // ========================================
 
-const COR_CORPO = 0x34405a;
-const COR_CORPO_FASE2 = 0x5a2234;
-const COR_LUZ = 0x00e5ff;
-const COR_LUZ_FASE2 = 0xff304f;
+// Tinta aplicada à imagem do drone
+const COR_NORMAL = 0xffffff;
+const COR_FASE2 = 0xff8a8a;
+const COR_ADORMECIDO = 0x6f7685;
 const COR_AVISO = 0xffa500;
 
 export default class DroneBoss {
@@ -49,8 +50,8 @@ export default class DroneBoss {
         this.maxDronesFase2 = opcoes.maxDronesFase2 ?? 3;
 
         // Dimensões (usadas pelo BulletManager e GameManager)
-        this.largura = 3.0;
-        this.altura = 1.3;
+        this.largura = 2.8;
+        this.altura = 1.7;
 
         this.yChao = yChao;
 
@@ -115,125 +116,60 @@ export default class DroneBoss {
 
         this.objeto = new THREE.Group();
 
-        // Corpo em forma de disco
+        // Grupo que vira para o lado do jogador
+        this.visual = new THREE.Group();
+
+        // Mesma imagem dos drones, mas maior (proporção 640 x 404)
+        this.larguraImagem = 3.6;
+        this.alturaImagem = this.larguraImagem * (404 / 640);
+
+        const geometria = new THREE.PlaneGeometry(
+            this.larguraImagem,
+            this.alturaImagem
+        );
+
         this.materialCorpo = new THREE.MeshBasicMaterial({
-            color: COR_CORPO,
-            transparent: true
+            map: obterTexturaDrone(),
+            color: COR_ADORMECIDO,
+            transparent: true,
+            depthWrite: false
         });
 
-        const contorno = new THREE.Mesh(
-            new THREE.CircleGeometry(1.6, 40),
-            new THREE.MeshBasicMaterial({ color: 0x111622 })
-        );
+        const imagem = new THREE.Mesh(geometria, this.materialCorpo);
 
-        contorno.scale.y = 0.42;
-        contorno.position.z = -0.01;
+        // Cópia por cima, a branco, para piscar quando leva dano
+        this.materialBrilho = new THREE.MeshBasicMaterial({
+            map: obterTexturaDrone(),
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
 
-        const corpo = new THREE.Mesh(
-            new THREE.CircleGeometry(1.5, 40),
-            this.materialCorpo
-        );
+        const brilho = new THREE.Mesh(geometria, this.materialBrilho);
+        brilho.position.z = 0.01;
 
-        corpo.scale.y = 0.38;
-
-        // Cúpula em cima
-        const cupula = new THREE.Mesh(
-            new THREE.CircleGeometry(0.6, 32, 0, Math.PI),
-            new THREE.MeshBasicMaterial({
-                color: 0x7fd8ff,
-                transparent: true,
-                opacity: 0.55
-            })
-        );
-
-        cupula.position.set(0, 0.35, -0.02);
-
-        // Olho central
+        // Luz no olho (pisca a laranja antes de atacar)
         this.materialOlho = new THREE.MeshBasicMaterial({
-            color: COR_LUZ
+            color: COR_AVISO,
+            transparent: true,
+            opacity: 0
         });
 
-        this.olho = new THREE.Mesh(
-            new THREE.CircleGeometry(0.22, 24),
+        const olho = new THREE.Mesh(
+            new THREE.CircleGeometry(this.larguraImagem * 0.065, 24),
             this.materialOlho
         );
 
-        this.olho.position.set(0, 0, 0.03);
-
-        const aroOlho = new THREE.Mesh(
-            new THREE.CircleGeometry(0.3, 24),
-            new THREE.MeshBasicMaterial({ color: 0x0b0b14 })
+        olho.position.set(
+            this.larguraImagem * 0.149,
+            -this.alturaImagem * 0.045,
+            0.02
         );
 
-        aroOlho.position.set(0, 0, 0.02);
-
-        // Luzes à volta do disco
-        this.luzes = [];
-
-        for (let i = 0; i < 6; i++) {
-
-            const luz = new THREE.Mesh(
-                new THREE.CircleGeometry(0.07, 12),
-                new THREE.MeshBasicMaterial({ color: COR_LUZ })
-            );
-
-            const posX = -1.15 + i * 0.46;
-
-            // Saltar as luzes que ficam por cima do olho
-            if (Math.abs(posX) < 0.35) {
-                continue;
-            }
-
-            luz.position.set(posX, -0.05, 0.03);
-
-            this.luzes.push(luz);
-        }
-
-        // Hélices em cima (uma de cada lado)
-        this.helices = [];
-
-        for (const lado of [-1, 1]) {
-
-            const suporte = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.08, 0.35),
-                new THREE.MeshBasicMaterial({ color: 0x9aa6b8 })
-            );
-
-            suporte.position.set(lado * 1.05, 0.55, -0.01);
-
-            const helice = new THREE.Mesh(
-                new THREE.PlaneGeometry(1.0, 0.08),
-                new THREE.MeshBasicMaterial({ color: 0xc8d5e8 })
-            );
-
-            helice.position.set(lado * 1.05, 0.73, 0);
-
-            this.helices.push(helice);
-            this.objeto.add(suporte);
-        }
-
-        // Escotilha por baixo (abre quando lança drones)
-        this.materialEscotilha = new THREE.MeshBasicMaterial({
-            color: 0x0b0b14
-        });
-
-        this.escotilha = new THREE.Mesh(
-            new THREE.PlaneGeometry(0.7, 0.16),
-            this.materialEscotilha
-        );
-
-        this.escotilha.position.set(0, -0.5, 0.02);
-
-        this.objeto.add(
-            contorno,
-            corpo,
-            cupula,
-            aroOlho,
-            this.olho,
-            this.escotilha,
-            ...this.luzes,
-            ...this.helices
-        );
+        this.visual.add(imagem, brilho, olho);
+        this.objeto.add(this.visual);
 
         this.objeto.position.set(this.x, this.y, 0.7);
 
@@ -374,15 +310,9 @@ export default class DroneBoss {
 
         if (this.estado === 'adormecido') {
 
-            // Parada, com as luzes apagadas
+            // Parada e mais escura ("desligada")
             this.objeto.position.y =
                 this.yVoo + Math.sin(this.tempo * 1.5) * 0.05;
-
-            this.materialOlho.color.setHex(0x0d3a44);
-
-            for (const luz of this.luzes) {
-                luz.visible = false;
-            }
 
             return;
         }
@@ -494,7 +424,7 @@ export default class DroneBoss {
 
     estadoDrones(rapidez, posicaoJogador) {
 
-        // Abre a escotilha e lança os drones
+        // O olho brilha e lança os drones
         const duracao = 1.2 / rapidez;
 
         if (this.tempoEstado >= duracao * 0.4 && !this.lancouDrones) {
@@ -582,7 +512,7 @@ export default class DroneBoss {
         this.bombasRestantes--;
         this.tempoEntreBombas = 0.55 / rapidez;
 
-        this.criarBomba(this.x, this.y - 0.5);
+        this.criarBomba(this.x, this.y - this.alturaImagem * 0.3);
     }
 
     estadoMergulho(rapidez, posicaoJogador) {
@@ -650,9 +580,9 @@ export default class DroneBoss {
 
         const piscar = Math.floor(this.tempoEstado * 16) % 2 === 0;
 
-        this.materialCorpo.color.setHex(
-            piscar ? 0xffffff : COR_CORPO_FASE2
-        );
+        this.materialCorpo.color.setHex(COR_FASE2);
+        this.materialBrilho.opacity = piscar ? 0.8 : 0;
+        this.materialOlho.opacity = 0;
 
         const escala = 1 - t * 0.85;
         this.objeto.scale.set(escala, escala, 1);
@@ -685,65 +615,51 @@ export default class DroneBoss {
         this.objeto.position.x = this.x;
         this.objeto.position.y = this.y;
 
-        // Hélices a rodar
-        for (const helice of this.helices) {
-            helice.scale.x = 0.3 + Math.abs(Math.sin(this.tempo * 25));
-        }
+        // Pequeno balanço enquanto voa
+        this.visual.rotation.z = Math.sin(this.tempo * 2) * 0.05;
 
-        // Olho segue o jogador
+        // Virar para o lado do jogador
         if (posicaoJogador) {
-
-            const dx = posicaoJogador.x - this.x;
-            const dy = posicaoJogador.y - this.y;
-            const distancia = Math.hypot(dx, dy) || 1;
-
-            this.olho.position.x = (dx / distancia) * 0.09;
-            this.olho.position.y = (dy / distancia) * 0.06;
+            this.visual.scale.x = posicaoJogador.x < this.x ? -1 : 1;
         }
 
         const fase2 = this.estaNaFase2();
 
-        let corCorpo = fase2 ? COR_CORPO_FASE2 : COR_CORPO;
-        let corOlho = fase2 ? COR_LUZ_FASE2 : COR_LUZ;
+        // Na fase 2 fica avermelhada
+        this.materialCorpo.color.setHex(fase2 ? COR_FASE2 : COR_NORMAL);
 
-        // Luzes à volta a acender em sequência
-        const luzAcesa = Math.floor(this.tempo * (fase2 ? 12 : 6)) %
-            this.luzes.length;
-
-        this.luzes.forEach((luz, indice) => {
-            luz.visible = true;
-            luz.material.color.setHex(
-                indice === luzAcesa ? 0xffffff : corOlho
-            );
-        });
+        // Olho pisca a laranja antes de atacar
+        let opacidadeOlho = 0;
 
         if (this.estado === 'aviso') {
 
             const piscar =
                 Math.floor(this.tempoEstado * 12) % 2 === 0;
 
-            corOlho = piscar ? COR_AVISO : 0xffffff;
+            opacidadeOlho = piscar ? 0.9 : 0;
 
             this.objeto.position.x += (Math.random() - 0.5) * 0.08;
         }
+
+        // Olho a brilhar enquanto lança drones
+        if (this.estado === 'drones') {
+            opacidadeOlho = 0.6 + Math.sin(this.tempo * 20) * 0.3;
+        }
+
+        this.materialOlho.opacity = opacidadeOlho;
 
         // Tremer enquanto está no chão no mergulho
         if (this.estado === 'mergulho') {
             this.objeto.position.x += (Math.random() - 0.5) * 0.06;
         }
 
-        // Escotilha acende quando lança drones
-        this.materialEscotilha.color.setHex(
-            this.estado === 'drones' ? COR_AVISO : 0x0b0b14
-        );
-
+        // Piscar a branco quando leva dano
         if (this.tempoDano > 0) {
             this.tempoDano -= delta;
-            corCorpo = 0xffffff;
+            this.materialBrilho.opacity = 0.6;
+        } else {
+            this.materialBrilho.opacity = 0;
         }
-
-        this.materialCorpo.color.setHex(corCorpo);
-        this.materialOlho.color.setHex(corOlho);
     }
 
     // ====================================

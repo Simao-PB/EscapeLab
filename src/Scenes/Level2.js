@@ -6,7 +6,7 @@ import BulletManager from '../Scripts/BulletManager.js';
 import GameManager from '../Scripts/GameManager.js';
 import Enemy from '../Prefabs/Enemy.js';
 import Drone from '../Prefabs/Drone.js';
-import Boss from '../Prefabs/Boss.js';
+import DroneBoss from '../Prefabs/DroneBoss.js';
 import Checkpoint from '../Prefabs/Checkpoint.js';
 import MovingPlatform from '../Prefabs/MovingPlatform.js';
 import SecurityTerminal from '../Prefabs/SecurityTerminal.js';
@@ -18,7 +18,7 @@ import SecurityTerminal from '../Prefabs/SecurityTerminal.js';
 //   - Poços de ácido no chão (cair = perder vida)
 //   - Drones que voam e disparam contra o jogador
 //   - Inimigos com mais vida
-//   - Boss mais forte (SENTINELA X-02)
+//   - Boss final: DRONE-MÃE (lança drones, bombas e mergulha)
 // ========================================
 
 // ========================================
@@ -366,23 +366,29 @@ const drones = [
     new Drone(cena, 55, -0.5, 2, 3)
 ];
 
-const boss = new Boss(
+// Boss final: nave que controla os drones
+const boss = new DroneBoss(
     cena,
-    74,
+    72,
     Y_CHAO,
     INICIO_ARENA,
-    FIM_NIVEL - 1.5,
+    FIM_NIVEL - 3,
     {
-        nome: 'SENTINELA X-02',
+        nome: 'DRONE-MÃE',
         vidaMaxima: 25,
-        rapidez: 1.15,
-        leque: 2,
-        corCorpo: 0x2e1a5a
+        maxDrones: 2,
+        maxDronesFase2: 3
     }
 );
 
 // Tudo o que pode levar tiros / magoar por contacto
 const alvos = [...inimigos, ...drones, boss];
+
+// Os drones lançados pelo boss passam a contar como inimigos
+boss.aoCriarDrone = (drone) => {
+    drones.push(drone);
+    alvos.push(drone);
+};
 
 const gameManager = new GameManager(
     player,
@@ -831,7 +837,7 @@ function fecharArena() {
         y: -3.2
     };
 
-    estadoPorta.textContent = `💀 DERROTA O ${boss.nome}`;
+    estadoPorta.textContent = `🛸 DERROTA A ${boss.nome}`;
 
     boss.ativar();
 }
@@ -960,7 +966,7 @@ function mostrarIntroducao(aoComecar) {
             <p style="text-align:left">
                 ⚡ Recolhe as ${totalEnergias} energias<br>
                 🖥️ Ativa os ${terminais.length} terminais (F)<br>
-                💀 Derrota o ${boss.nome}<br>
+                🛸 Derrota a ${boss.nome} e os drones dela<br>
                 ☣️ Cuidado com os poços de ácido e os drones!
             </p>
 
@@ -1007,7 +1013,7 @@ function concluirNivel2() {
             <p>
                 ⚡ ${totalEnergias}/${totalEnergias} energias
                 · ✓ ${terminais.length}/${terminais.length} terminais
-                · 💀 ${boss.nome} derrotado
+                · 🛸 ${boss.nome} derrotada
             </p>
 
             <button

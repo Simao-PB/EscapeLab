@@ -210,8 +210,15 @@ export default class GameManager {
         document.getElementById('botao-recomecar')
             .addEventListener('click', () => {
 
+                // Manter o nível atual (?nivel=2) ao recomeçar
+                const parametros = new URLSearchParams(
+                    window.location.search
+                );
+
+                parametros.set('reiniciar', '1');
+
                 window.location.assign(
-                    window.location.pathname + '?reiniciar=1'
+                    window.location.pathname + '?' + parametros
                 );
             });
 

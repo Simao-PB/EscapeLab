@@ -1,5 +1,5 @@
 
-export function mostrarMenuInicial(aoIniciarNivel1) {
+export function mostrarMenuInicial(aoIniciarNivel1, aoIniciarNivel2) {
 
     if (document.getElementById('menu-inicial-overlay')) {
         return;
@@ -105,11 +105,7 @@ export function mostrarMenuInicial(aoIniciarNivel1) {
         overlay.innerHTML = painel('SELECIONAR NÍVEL', `
             ${botao('nivel-1', 'NÍVEL 1 — LABORATÓRIO')}
 
-            ${botao(
-                'nivel-2',
-                'NÍVEL 2 — EM DESENVOLVIMENTO',
-                'disabled'
-            )}
+            ${botao('nivel-2', 'NÍVEL 2 — REATOR')}
 
             ${botao('voltar-niveis', '← VOLTAR')}
         `);
@@ -126,7 +122,12 @@ export function mostrarMenuInicial(aoIniciarNivel1) {
             .addEventListener('click', inicio);
 
         document.getElementById('nivel-2')
-            .style.opacity = '0.5';
+            .addEventListener('click', () => {
+
+                overlay.remove();
+
+                aoIniciarNivel2();
+            });
     }
 
     // ========================================

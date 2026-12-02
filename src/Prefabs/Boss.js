@@ -22,9 +22,27 @@ const COR_AVISO = 0xffa500;
 
 export default class Boss {
 
-    constructor(cena, x, yChao, limiteEsquerdo, limiteDireito) {
+    // opcoes (todas opcionais):
+    //   nome         -> nome na barra de vida
+    //   vidaMaxima   -> vida do boss
+    //   rapidez      -> multiplicador da velocidade dos ataques
+    //   leque        -> projéteis extra de cada lado na fase 2
+    //   corCorpo     -> cor do corpo na fase 1
+    constructor(
+        cena,
+        x,
+        yChao,
+        limiteEsquerdo,
+        limiteDireito,
+        opcoes = {}
+    ) {
 
         this.cena = cena;
+
+        this.nome = opcoes.nome ?? 'SENTINELA X-01';
+        this.rapidezBase = opcoes.rapidez ?? 1;
+        this.leque = opcoes.leque ?? 1;
+        this.corCorpo = opcoes.corCorpo ?? COR_CORPO;
 
         // Dimensões (usadas também pelo BulletManager e GameManager)
         this.largura = 2.2;
@@ -42,7 +60,7 @@ export default class Boss {
         this.limiteEsquerdo = limiteEsquerdo;
         this.limiteDireito = limiteDireito;
 
-        this.vidaMaxima = 25;
+        this.vidaMaxima = opcoes.vidaMaxima ?? 25;
         this.vida = this.vidaMaxima;
 
         // "ativo" = pode levar dano e causar dano por contacto
@@ -85,7 +103,7 @@ export default class Boss {
 
         // Corpo principal
         this.materialCorpo = new THREE.MeshBasicMaterial({
-            color: COR_CORPO,
+            color: this.corCorpo,
             transparent: true
         });
 
@@ -192,7 +210,7 @@ export default class Boss {
         this.hud.id = 'boss-hud';
 
         this.hud.innerHTML = `
-            <div class="boss-nome">SENTINELA X-01</div>
+            <div class="boss-nome">${this.nome}</div>
             <div class="boss-barra">
                 <div class="boss-barra-vida"></div>
             </div>
@@ -320,7 +338,7 @@ export default class Boss {
         this.tempoEstado += delta;
 
         const fase2 = this.estaNaFase2();
-        const rapidez = fase2 ? 1.4 : 1;
+        const rapidez = (fase2 ? 1.4 : 1) * this.rapidezBase;
 
         switch (this.estado) {
 
@@ -453,8 +471,11 @@ export default class Boss {
 
         // Na fase 2 dispara também em leque
         if (fase2) {
-            this.criarProjetil(origem, posicaoJogador, velocidade, 0.3);
-            this.criarProjetil(origem, posicaoJogador, velocidade, -0.3);
+
+            for (let i = 1; i <= this.leque; i++) {
+                this.criarProjetil(origem, posicaoJogador, velocidade, 0.3 * i);
+                this.criarProjetil(origem, posicaoJogador, velocidade, -0.3 * i);
+            }
         }
     }
 
@@ -574,7 +595,7 @@ export default class Boss {
         // Cores conforme estado
         const fase2 = this.estaNaFase2();
 
-        let corCorpo = fase2 ? COR_CORPO_FASE2 : COR_CORPO;
+        let corCorpo = fase2 ? COR_CORPO_FASE2 : this.corCorpo;
         let corOlho = COR_OLHO;
 
         if (this.estado === 'aviso') {

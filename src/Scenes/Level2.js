@@ -799,6 +799,9 @@ function fecharArena() {
 
     arenaFechada = true;
 
+    // O jogador recupera todas as vidas antes do boss
+    gameManager.recuperarVidas();
+
     // A barreira volta a fechar atrás do jogador
     colisorBarreira = criarColisorEstatico(
         X_BARREIRA, 0, 0.35, 12

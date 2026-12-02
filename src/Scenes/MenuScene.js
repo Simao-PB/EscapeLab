@@ -1,5 +1,7 @@
 
-export function mostrarMenuInicial(aoIniciarNivel1) {
+import { nivel2Desbloqueado } from '../Scripts/Progresso.js';
+
+export function mostrarMenuInicial(aoIniciarNivel1, aoIniciarNivel2) {
 
     if (document.getElementById('menu-inicial-overlay')) {
         return;
@@ -105,11 +107,13 @@ export function mostrarMenuInicial(aoIniciarNivel1) {
         overlay.innerHTML = painel('SELECIONAR NÍVEL', `
             ${botao('nivel-1', 'NÍVEL 1 — LABORATÓRIO')}
 
-            ${botao(
-                'nivel-2',
-                'NÍVEL 2 — EM DESENVOLVIMENTO',
-                'disabled'
-            )}
+            ${nivel2Desbloqueado()
+                ? botao('nivel-2', 'NÍVEL 2 — REATOR')
+                : botao(
+                    'nivel-2',
+                    '🔒 NÍVEL 2 — CONCLUI O NÍVEL 1',
+                    'disabled'
+                )}
 
             ${botao('voltar-niveis', '← VOLTAR')}
         `);
@@ -125,8 +129,24 @@ export function mostrarMenuInicial(aoIniciarNivel1) {
         document.getElementById('voltar-niveis')
             .addEventListener('click', inicio);
 
-        document.getElementById('nivel-2')
-            .style.opacity = '0.5';
+        if (nivel2Desbloqueado()) {
+
+            document.getElementById('nivel-2')
+                .addEventListener('click', () => {
+
+                    overlay.remove();
+
+                    aoIniciarNivel2();
+                });
+
+        } else {
+
+            // Aspeto de botão bloqueado
+            const botaoNivel2 = document.getElementById('nivel-2');
+
+            botaoNivel2.style.opacity = '0.5';
+            botaoNivel2.style.cursor = 'not-allowed';
+        }
     }
 
     // ========================================

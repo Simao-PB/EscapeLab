@@ -12,6 +12,7 @@ import MovingPlatform from '../Prefabs/MovingPlatform.js';
 import SecurityTerminal from '../Prefabs/SecurityTerminal.js';
 import { criarLaser as criarLaserPrefab } from '../Prefabs/Laser.js';
 import { mostrarMenuInicial } from './MenuScene.js';
+import { desbloquearNivel2 } from '../Scripts/Progresso.js';
 
 // ========================================
 // 1. CONFIGURAÇÃO E MOTOR
@@ -815,6 +816,9 @@ function concluirNivel1() {
 
     mensagemTerminal.style.display = 'none';
 
+    // O Nível 2 fica desbloqueado no menu
+    desbloquearNivel2();
+
     const overlay = document.createElement('div');
 
     overlay.id = 'nivel-concluido-overlay';
@@ -853,7 +857,7 @@ function concluirNivel1() {
             </h1>
 
             <p>
-                Conseguiste escapar do laboratório!
+                Passaste o laboratório! O Nível 2 está desbloqueado.
             </p>
 
             <p>
@@ -865,25 +869,15 @@ function concluirNivel1() {
             <button
                 id="proximo-nivel"
                 class="botao-ecran-jogo"
-                style="
-                    cursor:pointer;
-                    padding:14px 25px;
-                    margin-top:20px;
-                "
             >
                 PRÓXIMO NÍVEL ▶
             </button>
 
             <button
                 id="voltar-menu-vitoria"
-                class="botao-ecran-jogo"
-                style="
-                    cursor:pointer;
-                    padding:14px 25px;
-                    margin-top:20px;
-                "
+                class="botao-ecran-jogo botao-secundario"
             >
-                VOLTAR AO MENU
+                ← VOLTAR AO MENU
             </button>
         </div>
     `;

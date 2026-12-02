@@ -37,6 +37,7 @@ export default class Boss {
     //   rapidez      -> multiplicador da velocidade dos ataques
     //   leque        -> projéteis extra de cada lado na fase 2
     //   corCorpo     -> tinta aplicada à imagem na fase 1
+    //   salto        -> true para voltar a ligar o ataque de salto
     constructor(
         cena,
         x,
@@ -51,6 +52,9 @@ export default class Boss {
         this.nome = opcoes.nome ?? 'SENTINELA X-01';
         this.rapidezBase = opcoes.rapidez ?? 1;
         this.leque = opcoes.leque ?? 1;
+
+        // O salto tornava o boss demasiado forte: desligado por defeito
+        this.salto = opcoes.salto ?? false;
         this.corCorpo = opcoes.corCorpo ?? COR_CORPO;
 
         // Dimensões (usadas também pelo BulletManager e GameManager)
@@ -385,10 +389,11 @@ export default class Boss {
             return;
         }
 
-        // Alternar ataques: disparo, disparo, salto...
+        // Alternar ataques: disparo, disparo, salto (se estiver ligado)
         this.contadorAtaques++;
 
         const fazerSalto =
+            this.salto &&
             this.contadorAtaques % (this.estaNaFase2() ? 2 : 3) === 0;
 
         if (fazerSalto) {

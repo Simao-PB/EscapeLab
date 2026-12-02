@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 // ========================================
-// BOSS FINAL - "SENTINELA X-01"
+// BOSS FINAL - "SENTINELA X-01" (imagem: boss_robo.png)
 // ----------------------------------------
 // Estados:
 //   adormecido -> espera que o jogador entre na arena
@@ -15,10 +15,19 @@ import * as THREE from 'three';
 // Fase 2 (vida <= 50%): mais rápido e mais projéteis.
 // ========================================
 
-const COR_CORPO = 0x5a1a2e;
-const COR_CORPO_FASE2 = 0x8a0f1f;
-const COR_OLHO = 0xff304f;
+// Tinta aplicada à imagem do robô
+const COR_CORPO = 0xffffff;
+const COR_CORPO_FASE2 = 0xff8a8a;
+const COR_ADORMECIDO = 0x6f7685;
 const COR_AVISO = 0xffa500;
+
+// Imagem do boss (640 x 531), virada para a direita
+const PROPORCAO_IMAGEM = 531 / 640;
+
+// Posição da boca do canhão e do olho na imagem
+// (fração da largura/altura, a partir do centro)
+const CANHAO = { x: -0.14, y: -0.07 };
+const OLHO = { x: 0.01, y: 0.278 };
 
 export default class Boss {
 
@@ -27,7 +36,7 @@ export default class Boss {
     //   vidaMaxima   -> vida do boss
     //   rapidez      -> multiplicador da velocidade dos ataques
     //   leque        -> projéteis extra de cada lado na fase 2
-    //   corCorpo     -> cor do corpo na fase 1
+    //   corCorpo     -> tinta aplicada à imagem na fase 1
     constructor(
         cena,
         x,
@@ -45,8 +54,8 @@ export default class Boss {
         this.corCorpo = opcoes.corCorpo ?? COR_CORPO;
 
         // Dimensões (usadas também pelo BulletManager e GameManager)
-        this.largura = 2.2;
-        this.altura = 2.2;
+        this.largura = 2.4;
+        this.altura = 2.4;
 
         this.yChao = yChao;
         this.yBase = yChao + this.altura / 2 + 0.45;
@@ -101,99 +110,65 @@ export default class Boss {
 
         this.objeto = new THREE.Group();
 
-        // Corpo principal
+        // Grupo que vira para o lado do jogador
+        this.visual = new THREE.Group();
+
+        this.larguraImagem = 3.0;
+        this.alturaImagem = this.larguraImagem * PROPORCAO_IMAGEM;
+
+        const textura = new THREE.TextureLoader().load(
+            '/assets/images/boss_robo.png'
+        );
+
+        textura.colorSpace = THREE.SRGBColorSpace;
+
+        const geometria = new THREE.PlaneGeometry(
+            this.larguraImagem,
+            this.alturaImagem
+        );
+
         this.materialCorpo = new THREE.MeshBasicMaterial({
-            color: this.corCorpo,
-            transparent: true
+            map: textura,
+            color: COR_ADORMECIDO,
+            transparent: true,
+            depthWrite: false
         });
 
-        this.corpo = new THREE.Mesh(
-            new THREE.PlaneGeometry(2.2, 1.8),
-            this.materialCorpo
-        );
+        const imagem = new THREE.Mesh(geometria, this.materialCorpo);
 
-        this.corpo.position.y = -0.1;
+        // Cópia por cima, a branco, para piscar quando leva dano
+        this.materialBrilho = new THREE.MeshBasicMaterial({
+            map: textura,
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
 
-        // Contorno
-        const contorno = new THREE.Mesh(
-            new THREE.PlaneGeometry(2.36, 1.96),
-            new THREE.MeshBasicMaterial({ color: 0x1a0710 })
-        );
+        const brilho = new THREE.Mesh(geometria, this.materialBrilho);
+        brilho.position.z = 0.01;
 
-        contorno.position.set(0, -0.1, -0.01);
-
-        // Visor
-        const visor = new THREE.Mesh(
-            new THREE.PlaneGeometry(1.6, 0.5),
-            new THREE.MeshBasicMaterial({ color: 0x0b0b14 })
-        );
-
-        visor.position.set(0, 0.25, 0.02);
-
-        // Olho que segue o jogador
+        // Luz no olho (pisca a laranja antes de atacar)
         this.materialOlho = new THREE.MeshBasicMaterial({
-            color: COR_OLHO
+            color: COR_AVISO,
+            transparent: true,
+            opacity: 0
         });
 
-        this.olho = new THREE.Mesh(
-            new THREE.CircleGeometry(0.18, 24),
+        const olho = new THREE.Mesh(
+            new THREE.CircleGeometry(this.larguraImagem * 0.06, 24),
             this.materialOlho
         );
 
-        this.olho.position.set(0, 0.25, 0.04);
-
-        // Canhões laterais
-        this.canhoes = [];
-
-        for (const lado of [-1, 1]) {
-
-            const canhao = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.45, 0.3),
-                new THREE.MeshBasicMaterial({ color: 0x9aa6b8 })
-            );
-
-            canhao.position.set(lado * 1.3, -0.35, 0.01);
-
-            this.canhoes.push(canhao);
-        }
-
-        // Antena
-        const antena = new THREE.Mesh(
-            new THREE.PlaneGeometry(0.08, 0.45),
-            new THREE.MeshBasicMaterial({ color: 0x9aa6b8 })
+        olho.position.set(
+            this.larguraImagem * OLHO.x,
+            this.alturaImagem * OLHO.y,
+            0.02
         );
 
-        antena.position.set(0, 1.0, 0);
-
-        this.luzAntena = new THREE.Mesh(
-            new THREE.CircleGeometry(0.1, 16),
-            new THREE.MeshBasicMaterial({ color: COR_OLHO })
-        );
-
-        this.luzAntena.position.set(0, 1.25, 0.02);
-
-        // Grelha da "boca"
-        for (let i = -2; i <= 2; i++) {
-
-            const ranhura = new THREE.Mesh(
-                new THREE.PlaneGeometry(0.12, 0.35),
-                new THREE.MeshBasicMaterial({ color: 0x1a0710 })
-            );
-
-            ranhura.position.set(i * 0.25, -0.5, 0.02);
-
-            this.corpo.add(ranhura);
-        }
-
-        this.objeto.add(
-            contorno,
-            this.corpo,
-            visor,
-            this.olho,
-            antena,
-            this.luzAntena,
-            ...this.canhoes
-        );
+        this.visual.add(imagem, brilho, olho);
+        this.objeto.add(this.visual);
 
         this.objeto.position.set(this.x, this.y, 0.7);
 
@@ -330,7 +305,6 @@ export default class Boss {
             this.tempo += delta;
             this.objeto.position.y =
                 this.yBase + Math.sin(this.tempo * 1.5) * 0.05;
-            this.materialOlho.color.setHex(0x441018);
             return;
         }
 
@@ -457,12 +431,12 @@ export default class Boss {
         this.disparosRestantes--;
         this.tempoEntreDisparos = fase2 ? 0.45 : 0.6;
 
-        // Disparar do canhão do lado do jogador
+        // Disparar da boca do canhão (a imagem vira para o jogador)
         const lado = posicaoJogador.x < this.x ? -1 : 1;
 
         const origem = {
-            x: this.x + lado * 1.3,
-            y: this.y - 0.35
+            x: this.x + lado * this.larguraImagem * CANHAO.x,
+            y: this.y + this.alturaImagem * CANHAO.y
         };
 
         const velocidade = fase2 ? 5.5 : 4.5;
@@ -550,7 +524,9 @@ export default class Boss {
 
         const piscar = Math.floor(this.tempoEstado * 16) % 2 === 0;
 
-        this.materialCorpo.color.setHex(piscar ? 0xffffff : COR_CORPO_FASE2);
+        this.materialCorpo.color.setHex(COR_CORPO_FASE2);
+        this.materialBrilho.opacity = piscar ? 0.8 : 0;
+        this.materialOlho.opacity = 0;
 
         const escala = 1 - t * 0.9;
         this.objeto.scale.set(escala, escala, 1);
@@ -581,44 +557,41 @@ export default class Boss {
         this.objeto.position.x = this.x;
         this.objeto.position.y = this.y;
 
-        // Olho segue o jogador
+        // Virar para o lado do jogador
         if (posicaoJogador) {
-
-            const dx = posicaoJogador.x - this.x;
-            const dy = posicaoJogador.y - this.y;
-            const distancia = Math.hypot(dx, dy) || 1;
-
-            this.olho.position.x = (dx / distancia) * 0.55;
-            this.olho.position.y = 0.25 + (dy / distancia) * 0.08;
+            this.visual.scale.x = posicaoJogador.x < this.x ? -1 : 1;
         }
 
-        // Cores conforme estado
+        // Na fase 2 fica avermelhado
         const fase2 = this.estaNaFase2();
 
-        let corCorpo = fase2 ? COR_CORPO_FASE2 : this.corCorpo;
-        let corOlho = COR_OLHO;
+        this.materialCorpo.color.setHex(
+            fase2 ? COR_CORPO_FASE2 : this.corCorpo
+        );
+
+        // Olho pisca a laranja antes de atacar
+        let opacidadeOlho = 0;
 
         if (this.estado === 'aviso') {
 
             const piscar =
                 Math.floor(this.tempoEstado * 12) % 2 === 0;
 
-            corOlho = piscar ? COR_AVISO : 0xffffff;
+            opacidadeOlho = piscar ? 0.9 : 0;
 
             // Pequeno tremor
             this.objeto.position.x += (Math.random() - 0.5) * 0.08;
         }
 
+        this.materialOlho.opacity = opacidadeOlho;
+
+        // Piscar a branco quando leva dano
         if (this.tempoDano > 0) {
             this.tempoDano -= delta;
-            corCorpo = 0xffffff;
+            this.materialBrilho.opacity = 0.6;
+        } else {
+            this.materialBrilho.opacity = 0;
         }
-
-        this.materialCorpo.color.setHex(corCorpo);
-        this.materialOlho.color.setHex(corOlho);
-
-        this.luzAntena.visible =
-            Math.floor(this.tempo * (fase2 ? 8 : 3)) % 2 === 0;
     }
 
     // ====================================

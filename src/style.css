@@ -426,7 +426,8 @@ canvas {
    BOTÃO DO ECRÃ DE VITÓRIA
 ======================================== */
 
-#nivel-concluido-overlay #voltar-menu-vitoria {
+/* Botão principal (Próximo nível) a verde */
+#nivel-concluido-overlay #proximo-nivel {
     display: block;
 
     width: 100%;
@@ -452,10 +453,18 @@ canvas {
     transition: 0.2s;
 }
 
-#nivel-concluido-overlay #voltar-menu-vitoria:hover {
+#nivel-concluido-overlay #proximo-nivel:hover {
     background: #7affd1;
     border-color: #7affd1;
     transform: translateY(-2px);
+}
+
+/* Botão secundário (Voltar ao menu), com o mesmo tamanho */
+#nivel-concluido-overlay #voltar-menu-vitoria {
+    max-width: 320px;
+    margin: 12px auto 0;
+    padding: 14px 24px;
+    border-radius: 9px;
 }
 
 /* ========================================
@@ -544,4 +553,148 @@ canvas {
 #estado-porta {
     top: 150px;
     border-color: #ff304f;
+}
+
+/* ========================================
+   BOTÕES DOS ECRÃS (fim de nível, game over...)
+   Mesmo aspeto dos botões do menu
+   ======================================== */
+
+.botao-ecran-jogo {
+    display: block;
+    width: 100%;
+    margin: 14px 0 0;
+    padding: 15px;
+    box-sizing: border-box;
+
+    border: 1px solid #00d9ff;
+    border-radius: 8px;
+    background: #07334a;
+
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    font-size: 17px;
+    font-weight: bold;
+    letter-spacing: 1px;
+
+    cursor: pointer;
+    transition: background 0.15s, transform 0.15s;
+}
+
+.botao-ecran-jogo:hover {
+    background: #0a4a69;
+    transform: translateY(-1px);
+}
+
+.botao-ecran-jogo.botao-secundario {
+    background: transparent;
+    border-color: #4a6a85;
+    color: #c8d5e8;
+}
+
+.botao-ecran-jogo.botao-secundario:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+/* ========================================
+   ECRÃ FINAL DO JOGO
+   ======================================== */
+
+#ecra-final-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 16px;
+    box-sizing: border-box;
+    overflow-y: auto;
+
+    background:
+        radial-gradient(circle at 50% 30%, rgba(0, 255, 171, 0.18), transparent 60%),
+        rgba(2, 7, 18, 0.96);
+
+    animation: ecra-final-aparecer 0.6s ease-out;
+}
+
+.painel-ecra-final {
+    width: 100%;
+    max-width: 560px;
+    box-sizing: border-box;
+    padding: 36px 28px;
+
+    background: #091a2d;
+    border: 2px solid #00ffab;
+    border-radius: 16px;
+    box-shadow: 0 0 40px rgba(0, 255, 171, 0.25);
+
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+.ecra-final-etiqueta {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid #00ffab;
+    border-radius: 20px;
+
+    color: #00ffab;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.painel-ecra-final h1 {
+    margin: 18px 0 12px;
+    color: #00ffab;
+    font-size: clamp(26px, 6vw, 38px);
+    line-height: 1.15;
+}
+
+.ecra-final-texto {
+    margin: 0 0 22px;
+    color: #c8d5e8;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.ecra-final-resumo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.ecra-final-resumo div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 10px;
+
+    background: rgba(0, 217, 255, 0.07);
+    border: 1px solid rgba(0, 217, 255, 0.35);
+    border-radius: 10px;
+
+    font-size: 14px;
+    color: #c8d5e8;
+}
+
+.ecra-final-resumo strong {
+    color: #00d9ff;
+    font-size: 16px;
+}
+
+.ecra-final-obrigado {
+    margin: 0 0 8px;
+    color: #ffd447;
+    font-weight: bold;
+}
+
+@keyframes ecra-final-aparecer {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: scale(1); }
 }

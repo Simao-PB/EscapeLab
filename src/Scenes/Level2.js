@@ -10,6 +10,7 @@ import DroneBoss from '../Prefabs/DroneBoss.js';
 import Checkpoint from '../Prefabs/Checkpoint.js';
 import MovingPlatform from '../Prefabs/MovingPlatform.js';
 import SecurityTerminal from '../Prefabs/SecurityTerminal.js';
+import { mostrarEcraFinal } from './VictoryScene.js';
 import { criarLaser as criarLaserPrefab } from '../Prefabs/Laser.js';
 
 // ========================================
@@ -918,21 +919,6 @@ function criarOverlay(id, corBorda, conteudo) {
     return overlay;
 }
 
-// Mesmo estilo dos botões do menu
-const estiloBotao = `
-    display:block;
-    width:100%;
-    margin-top:20px;
-    padding:15px;
-    border:1px solid #00d9ff;
-    border-radius:8px;
-    background:#07334a;
-    color:#fff;
-    font-size:17px;
-    font-weight:bold;
-    cursor:pointer;
-`;
-
 // Ecrã de apresentação com os objetivos
 function mostrarIntroducao(aoComecar) {
 
@@ -954,7 +940,6 @@ function mostrarIntroducao(aoComecar) {
             <button
                 id="comecar-nivel2"
                 class="botao-ecran-jogo"
-                style="${estiloBotao}"
             >
                 ▶ COMEÇAR
             </button>
@@ -981,39 +966,11 @@ function concluirNivel2() {
 
     mensagemTerminal.style.display = 'none';
 
-    criarOverlay(
-        'nivel-concluido-overlay',
-        '#00ffab',
-        `
-            <h1 style="color:#00ffab">ESCAPASTE!</h1>
-
-            <p>
-                Concluíste o Nível 2 e saíste do laboratório.
-            </p>
-
-            <p>
-                ⚡ ${totalEnergias}/${totalEnergias} energias
-                · ✓ ${terminais.length}/${terminais.length} terminais
-                · 🛸 ${boss.nome} derrotada
-            </p>
-
-            <button
-                id="voltar-menu-vitoria"
-                class="botao-ecran-jogo"
-                style="${estiloBotao}"
-            >
-                VOLTAR AO MENU
-            </button>
-        `
-    );
-
-    document.getElementById('voltar-menu-vitoria')
-        .addEventListener('click', () => {
-
-            window.location.assign(
-                window.location.pathname
-            );
-        });
+    // Ecrã final do jogo (Scenes/VictoryScene.js)
+    mostrarEcraFinal({
+        bossNivel1: 'SENTINELA X-01',
+        bossNivel2: boss.nome
+    });
 }
 
 function verificarPorta() {

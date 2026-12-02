@@ -1,5 +1,22 @@
 import * as THREE from 'three';
 
+// Imagem do robô terrestre (carregada uma só vez para todos)
+let texturaRobo = null;
+
+function obterTexturaRobo() {
+
+    if (!texturaRobo) {
+
+        texturaRobo = new THREE.TextureLoader().load(
+            '/assets/images/robo_terrestre.png'
+        );
+
+        texturaRobo.colorSpace = THREE.SRGBColorSpace;
+    }
+
+    return texturaRobo;
+}
+
 export default class Enemy {
 
     constructor(scene, x, y, distanciaPatrulha = 1.8, vidaMaxima = 3) {
@@ -9,8 +26,9 @@ export default class Enemy {
         this.x = x;
         this.y = y;
 
-        this.largura = 0.9;
-        this.altura = 0.9;
+        // Tamanho usado para as colisões (tiros e contacto)
+        this.largura = 1.1;
+        this.altura = 1.0;
 
         this.vidaMaxima = vidaMaxima;
         this.vida = vidaMaxima;
@@ -33,28 +51,46 @@ export default class Enemy {
         this.visual = new THREE.Group();
         this.objeto.add(this.visual);
 
-        this.corpo = new THREE.Mesh(
-            new THREE.PlaneGeometry(0.9, 0.9),
-            new THREE.MeshBasicMaterial({
-                color: 0xff405d,
-                transparent: true
-            })
+        // Imagem do robô (proporção 512 x 444)
+        const larguraImagem = 1.3;
+        const alturaImagem = larguraImagem * (444 / 512);
+
+        const geometria = new THREE.PlaneGeometry(
+            larguraImagem,
+            alturaImagem
         );
 
-        this.visual.add(this.corpo);
+        this.materialCorpo = new THREE.MeshBasicMaterial({
+            map: obterTexturaRobo(),
+            transparent: true,
+            depthWrite: false
+        });
 
-        for (const posX of [-0.2, 0.2]) {
+        this.corpo = new THREE.Mesh(geometria, this.materialCorpo);
 
-            const olho = new THREE.Mesh(
-                new THREE.CircleGeometry(0.08, 16),
-                new THREE.MeshBasicMaterial({
-                    color: 0xffffff
-                })
-            );
+        // Cópia por cima, a branco, para piscar quando leva dano
+        this.materialBrilho = new THREE.MeshBasicMaterial({
+            map: obterTexturaRobo(),
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
 
-            olho.position.set(posX, 0.1, 0.1);
-            this.visual.add(olho);
-        }
+        const brilho = new THREE.Mesh(geometria, this.materialBrilho);
+        brilho.position.z = 0.01;
+
+        // Assentar as lagartas no chão (o chão está 0.5 abaixo de y)
+        const ajusteY = -0.5 + alturaImagem / 2;
+
+        this.corpo.position.y = ajusteY;
+        brilho.position.y = ajusteY;
+
+        this.visual.add(this.corpo, brilho);
+
+        // A barra de vida fica por cima da cabeça
+        this.alturaBarra = ajusteY + alturaImagem / 2 + 0.12;
 
         // ====================================
         // BARRA DE VIDA (não vira com o corpo)
@@ -67,14 +103,14 @@ export default class Enemy {
             new THREE.MeshBasicMaterial({ color: 0x111111 })
         );
 
-        this.barraFundo.position.set(0, 0.7, 0.2);
+        this.barraFundo.position.set(0, this.alturaBarra, 0.2);
 
         this.barraVida = new THREE.Mesh(
             new THREE.PlaneGeometry(this.larguraBarra, 0.1),
             new THREE.MeshBasicMaterial({ color: 0x3dff6e })
         );
 
-        this.barraVida.position.set(0, 0.7, 0.25);
+        this.barraVida.position.set(0, this.alturaBarra, 0.25);
 
         this.objeto.add(this.barraFundo, this.barraVida);
 
@@ -126,7 +162,7 @@ export default class Enemy {
                 const t = Math.max(0, this.tempoMorte / 0.35);
 
                 this.objeto.scale.set(t, t, 1);
-                this.corpo.material.opacity = t;
+                this.materialCorpo.opacity = t;
 
                 if (this.tempoMorte <= 0) {
                     this.scene.remove(this.objeto);
@@ -154,19 +190,21 @@ export default class Enemy {
 
         this.objeto.position.x = this.x;
 
+        // Pequena vibração do motor
         this.objeto.position.y =
-            this.y + Math.sin(this.tempo * 5) * 0.04;
+            this.y + Math.abs(Math.sin(this.tempo * 18)) * 0.02;
 
         this.visual.scale.x = this.direcao;
 
+        // Piscar a branco quando leva dano
         if (this.tempoDano > 0) {
 
             this.tempoDano -= delta;
-            this.corpo.material.color.setHex(0xffff00);
+            this.materialBrilho.opacity = 0.7;
 
         } else {
 
-            this.corpo.material.color.setHex(0xff405d);
+            this.materialBrilho.opacity = 0;
         }
     }
 

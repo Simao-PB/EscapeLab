@@ -374,7 +374,7 @@ const boss = new Boss(
     FIM_NIVEL - 1.5,
     {
         nome: 'SENTINELA X-02',
-        vidaMaxima: 35,
+        vidaMaxima: 25,
         rapidez: 1.15,
         leque: 2,
         corCorpo: 0x2e1a5a

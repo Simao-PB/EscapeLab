@@ -10,6 +10,7 @@ import GameManager from '../Scripts/GameManager.js';
 import Checkpoint from '../Prefabs/Checkpoint.js';
 import MovingPlatform from '../Prefabs/MovingPlatform.js';
 import SecurityTerminal from '../Prefabs/SecurityTerminal.js';
+import { criarLaser as criarLaserPrefab } from '../Prefabs/Laser.js';
 import { mostrarMenuInicial } from './MenuScene.js';
 
 // ========================================
@@ -486,32 +487,9 @@ function reaparecerNoCheckpoint() {
 // 10. LASERS DE SEGURANÇA
 // ========================================
 
+// O feixe e os emissores estão em Prefabs/Laser.js
 function criarLaser(x, y, altura, atraso = 0) {
-
-    const objeto = new THREE.Mesh(
-        new THREE.PlaneGeometry(
-            0.15,
-            altura
-        ),
-        new THREE.MeshBasicMaterial({
-            color: 0xff304f,
-            transparent: true,
-            opacity: 0.85,
-            depthWrite: false
-        })
-    );
-
-    objeto.position.set(x, y, 0.9);
-
-    cena.add(objeto);
-
-    return {
-        x,
-        y,
-        altura,
-        atraso,
-        objeto
-    };
+    return criarLaserPrefab(cena, x, y, altura, atraso);
 }
 
 const lasers = [

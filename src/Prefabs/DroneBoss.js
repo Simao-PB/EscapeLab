@@ -12,6 +12,7 @@ import Drone, { obterTexturaDrone } from './Drone.js';
 //   drones    -> lança drones pequenos que disparam
 //   bombas    -> larga bombas que explodem no chão
 //   mergulho  -> desce a pique até ao jogador
+//                (desligado por defeito: opcoes.mergulho = true liga-o)
 //                (é a melhor altura para lhe dar tiros!)
 //
 // Fase 2 (vida <= 50%): mais rápida, mais bombas
@@ -81,7 +82,11 @@ export default class DroneBoss {
         this.alvoX = x;
 
         // Ordem dos ataques
-        this.ataques = ['drones', 'bombas', 'mergulho'];
+        // O mergulho tornava o boss demasiado difícil,
+        // por isso só é usado se opcoes.mergulho for true
+        this.ataques = opcoes.mergulho
+            ? ['drones', 'bombas', 'mergulho']
+            : ['drones', 'bombas'];
         this.indiceAtaque = 0;
 
         // Bombas

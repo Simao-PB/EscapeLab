@@ -86,6 +86,16 @@ export default class GameManager {
     }
 
     // ========================================
+    // RECUPERAR VIDAS (antes de cada boss)
+    // ========================================
+
+    recuperarVidas() {
+
+        this.vidas = this.vidasMaximas;
+        this.atualizarHUD();
+    }
+
+    // ========================================
     // RECEBER DANO
     // ========================================
 

@@ -68,12 +68,12 @@ salto.wav  (salto do jogador)
            https://creativecommons.org/publicdomain/zero/1.0/
 
 disparo.wav  (disparo do jogador e dos inimigos)
-  Fonte:   [link]
-  Licença: [licença]
+  Fonte:   Freesound (https://freesound.org/) - não foi possível encontrar
+           o link da página original deste som.
 
 musica_boss.mp3  (música da luta com os bosses)
-  Fonte:   [link]
-  Licença: [licença]
+  Fonte:   Freesound (https://freesound.org/) - não foi possível encontrar
+           o link da página original desta música.
 
 Nota: a música do boss foi convertida para MP3 e o som do salto de FLAC
 para WAV, para ocuparem menos espaço e funcionarem em todos os browsers.

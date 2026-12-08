@@ -47,7 +47,13 @@ Energias, barras de vida, projéteis dos inimigos, bombas, ondas de choque,
 
 4. SONS E MÚSICA
 ----------------
-[PREENCHER: para cada ficheiro de áudio, nome do ficheiro, fonte (link) e licença]
+Ficheiros: public/assets/audio/ (disparo.wav, salto.wav, energia.wav,
+           vitoria.wav e musica_boss.mp3)
+Fonte:     Freesound - https://freesound.org/
+Autor:     Little Robot
+
+Nota: a música do boss foi convertida para MP3 e o som do salto de FLAC
+para WAV, para ocuparem menos espaço e funcionarem em todos os browsers.
 
 
 5. BIBLIOTECAS

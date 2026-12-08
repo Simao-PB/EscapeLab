@@ -23,6 +23,9 @@ const nivel = await criarNivel({
 
     nome: 'Nível 2 - Reator',
 
+    // Música de fundo (ver Scripts/AudioManager.js)
+    musica: 'nivel2',
+
     corFundo: 0x1a0d12,
 
     // Tingir a imagem de fundo de vermelho (alerta no reator)
@@ -163,6 +166,11 @@ function mostrarIntroducao() {
                 🖥️ Ativa os 3 terminais (F)<br>
                 🛸 Derrota a DRONE-MÃE e os drones dela<br>
                 ☣️ Cuidado com os poços de ácido e os drones!
+            </p>
+
+            <p style="text-align:left; font-size:14px; color:#c8d5e8">
+                Controlos: A/D ou setas — mover · W/Espaço — saltar ·
+                E/clique — disparar · F — ativar terminal · M — som
             </p>
 
             <button id="comecar-nivel2" class="botao-ecran-jogo">

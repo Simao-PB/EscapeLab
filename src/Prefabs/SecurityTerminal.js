@@ -12,11 +12,11 @@ export default class SecurityTerminal {
         const loader = new THREE.TextureLoader();
 
         this.texturaDesligado = loader.load(
-            '/assets/images/terminal_off.png'
+            'assets/images/terminal_off.png'
         );
 
         this.texturaLigado = loader.load(
-            '/assets/images/terminal_on.png'
+            'assets/images/terminal_on.png'
         );
 
         this.texturaDesligado.colorSpace = THREE.SRGBColorSpace;

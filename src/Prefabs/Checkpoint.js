@@ -14,11 +14,11 @@ export default class Checkpoint {
         const loader = new THREE.TextureLoader();
 
         this.texturaDesativado = loader.load(
-            '/assets/images/checkpoint_off.png'
+            'assets/images/checkpoint_off.png'
         );
 
         this.texturaAtivado = loader.load(
-            '/assets/images/checkpoint_on.png'
+            'assets/images/checkpoint_on.png'
         );
 
         this.texturaDesativado.colorSpace =

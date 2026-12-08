@@ -1,3 +1,5 @@
+import som from '../Scripts/AudioManager.js';
+
 // ========================================
 // ECRÃ FINAL DO JOGO
 // ----------------------------------------
@@ -58,6 +60,9 @@ export function mostrarEcraFinal(resumo) {
     `;
 
     document.body.appendChild(overlay);
+
+    // Música alegre depois do som de vitória
+    setTimeout(() => som.tocarMusica('vitoria'), 1200);
 
     // Recomeçar desde o Nível 1
     document.getElementById('final-jogar-novamente')

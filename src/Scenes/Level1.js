@@ -18,6 +18,9 @@ const nivel = await criarNivel({
 
     nome: 'Nível 1 - Laboratório',
 
+    // Música de fundo (ver Scripts/AudioManager.js)
+    musica: 'nivel1',
+
     // Cor por trás da imagem de fundo
     corFundo: 0x101827,
 
@@ -161,6 +164,54 @@ function mostrarFimNivel1({ energias, terminais }) {
 }
 
 // ========================================
+// ECRÃ "COMO JOGAR" (controlos e objetivos)
+// ========================================
+
+function mostrarComoJogar() {
+
+    const overlay = criarOverlay(
+        'nivel1-intro-overlay',
+        '#00d9ff',
+        `
+            <h1 style="color:#00d9ff">NÍVEL 1 — LABORATÓRIO</h1>
+
+            <p>O robô está preso no laboratório. Ajuda-o a escapar!</p>
+
+            <p style="text-align:left">
+                <strong>Objetivos</strong><br>
+                ⚡ Recolhe as 7 energias<br>
+                🖥️ Ativa os 3 terminais<br>
+                🔓 A barreira vermelha abre: derrota o SENTINELA X-01<br>
+                🚪 Sai pela porta no fim da arena
+            </p>
+
+            <p style="text-align:left">
+                <strong>Controlos</strong><br>
+                ⬅️ ➡️ &nbsp;A / D ou setas — mover<br>
+                ⬆️ &nbsp;W, Espaço ou seta para cima — saltar<br>
+                🔫 &nbsp;E ou clique do rato — disparar<br>
+                🖥️ &nbsp;F — ativar terminal<br>
+                🔊 &nbsp;M — ligar/desligar o som
+            </p>
+
+            <p style="text-align:left">
+                ❤️ Tens 3 vidas. Cuidado com os lasers vermelhos e os robôs!
+            </p>
+
+            <button id="comecar-nivel1" class="botao-ecran-jogo">
+                ▶ COMEÇAR
+            </button>
+        `
+    );
+
+    document.getElementById('comecar-nivel1')
+        .addEventListener('click', () => {
+            overlay.remove();
+            nivel.comecar();
+        });
+}
+
+// ========================================
 // MENU INICIAL OU RECOMEÇAR NÍVEL
 // ========================================
 
@@ -176,7 +227,8 @@ if (parametros.get('reiniciar') === '1') {
 } else {
 
     mostrarMenuInicial(
-        () => nivel.comecar(),
+        // Antes de jogar, mostrar os controlos e objetivos
+        () => mostrarComoJogar(),
 
         // O Nível 2 é carregado numa página nova
         () => window.location.assign(window.location.pathname + '?nivel=2')

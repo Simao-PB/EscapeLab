@@ -39,17 +39,6 @@ canvas {
     font-size: 15px;
 }
 
-#info {
-    position: absolute;
-    bottom: 20px;
-    left: 0;
-    width: 100%;
-    text-align: center;
-    color: #99aabb;
-    font-size: 14px;
-    pointer-events: none;
-}
-
 /* ========================================
    ESCAPE LAB - HUD DE VIDAS
 ======================================== */
@@ -697,4 +686,30 @@ canvas {
 @keyframes ecra-final-aparecer {
     from { opacity: 0; transform: scale(0.96); }
     to { opacity: 1; transform: scale(1); }
+}
+
+/* ========================================
+   BOTÃO DE SOM (🔊 / 🔇)
+   ======================================== */
+
+#botao-som {
+    position: fixed;
+    top: 90px;
+    right: 25px;
+    z-index: 25000;
+
+    width: 46px;
+    height: 46px;
+
+    background: rgba(5, 15, 30, 0.9);
+    border: 2px solid #00d9ff;
+    border-radius: 10px;
+
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#botao-som:hover {
+    background: #0a4a69;
 }

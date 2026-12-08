@@ -1,5 +1,6 @@
 
 import * as THREE from 'three';
+import som from './AudioManager.js';
 
 export default class BulletManager {
 
@@ -16,7 +17,7 @@ export default class BulletManager {
         const loader = new THREE.TextureLoader();
 
         this.textura = loader.load(
-            '/assets/images/robot/Bullets/Bullet_000.png',
+            'assets/images/robot/Bullets/Bullet_000.png',
             undefined,
             undefined,
             (erro) => {
@@ -38,6 +39,8 @@ export default class BulletManager {
     // ====================================
 
     disparar(x, y, direcao) {
+
+        som.disparo();
 
         const material = new THREE.MeshBasicMaterial({
             map: this.textura,
@@ -123,6 +126,13 @@ export default class BulletManager {
                 if (colisaoX && colisaoY) {
 
                     inimigo.receberDano(1);
+
+                    // Som de acerto, ou de explosão se o inimigo morreu
+                    if (inimigo.ativo) {
+                        som.impacto();
+                    } else {
+                        som.inimigoDestruido();
+                    }
 
                     acertou = true;
                     break;

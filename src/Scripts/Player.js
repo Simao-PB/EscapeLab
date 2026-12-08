@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier2d-compat';
 
 import PlayerAnimation from '../Animation/PlayerAnimation.js';
+import som from './AudioManager.js';
 
 export default class Player {
 
@@ -205,6 +206,7 @@ export default class Player {
 
         if (this.pedidoSalto && this.estaNoChao()) {
             velocidadeY = this.forcaSalto;
+            som.salto();
         }
 
         this.pedidoSalto = false;

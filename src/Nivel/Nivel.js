@@ -14,6 +14,7 @@ import SistemaTerminais from './Terminais.js';
 import SistemaCheckpoints from './Checkpoints.js';
 import SistemaLasers from './Lasers.js';
 import Arena from './Arena.js';
+import som from '../Scripts/AudioManager.js';
 
 // ========================================
 // NÍVEL
@@ -147,7 +148,12 @@ export async function criarNivel(config) {
         mensagemBoss: config.mensagemBoss
     });
 
-    boss.aoSerDerrotado = () => arena.abrirPorta();
+    boss.aoSerDerrotado = () => {
+        arena.abrirPorta();
+
+        // Voltar à música do nível
+        som.tocarMusica(config.musica);
+    };
 
     // ====================================
     // FUNÇÕES DO NÍVEL
@@ -211,6 +217,8 @@ export async function criarNivel(config) {
         checkpoints.ativarUltimo();
 
         boss.ativar();
+
+        som.tocarMusica('boss');
     }
 
     function concluir() {
@@ -223,6 +231,9 @@ export async function criarNivel(config) {
         player.objeto.visible = true;
 
         terminais.esconderMensagem();
+
+        som.pararMusica();
+        som.vitoria();
 
         config.aoConcluir({
             energias: energias.total,
@@ -270,14 +281,24 @@ export async function criarNivel(config) {
     // CICLO PRINCIPAL
     // ====================================
 
-    const clock = new THREE.Clock();
+    // Relógio do jogo (THREE.Timer substitui o antigo THREE.Clock)
+    const relogio = new THREE.Timer();
 
     let acumulador = 0;
     let tempoTotal = 0;
 
     function atualizar() {
 
-        const delta = Math.min(clock.getDelta(), 0.05);
+        relogio.update();
+
+        const delta = Math.min(relogio.getDelta(), 0.05);
+
+        // Game Over: só a animação de morte do robô continua
+        if (gameManager.derrota) {
+            player.animacao.atualizarMorte(delta);
+            renderer.render(cena, camera);
+            return;
+        }
 
         // Esperar pelo início ou fim do jogo
         if (!jogoIniciado || gameManager.terminou) {
@@ -370,8 +391,10 @@ export async function criarNivel(config) {
 
         // Começar a jogar (depois do menu/introdução)
         comecar() {
+            som.tocarMusica(config.musica);
             jogoIniciado = true;
-            clock.getDelta();
+            // Não contar o tempo passado nos menus
+            relogio.update();
         },
 
         // Usado nos testes/depuração

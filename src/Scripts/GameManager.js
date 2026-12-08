@@ -1,4 +1,5 @@
 import { mostrarGameOver } from '../Scenes/GameOverScene.js';
+import som from './AudioManager.js';
 
 
 export default class GameManager {
@@ -15,6 +16,9 @@ export default class GameManager {
         this.duracaoInvulnerabilidade = 1.5;
 
         this.terminou = false;
+
+        // true quando o jogador perde todas as vidas
+        this.derrota = false;
 
         // HUD das vidas
         this.hud = document.getElementById('vidas-hud');
@@ -114,6 +118,8 @@ export default class GameManager {
 
         this.atualizarHUD();
 
+        som.dano();
+
         if (this.vidas === 0) {
 
             this.fimDoJogo();
@@ -134,9 +140,14 @@ export default class GameManager {
         if (this.terminou) return;
 
         this.terminou = true;
+        this.derrota = true;
         this.player.objeto.visible = true;
 
-        // O ecrã está em Scenes/GameOverScene.js
-        mostrarGameOver();
+        som.pararMusica();
+        som.derrota();
+
+        // Deixar ver a animação de morte do robô antes do ecrã
+        // (o ecrã está em Scenes/GameOverScene.js)
+        setTimeout(mostrarGameOver, 1300);
     }
 }

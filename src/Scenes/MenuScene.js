@@ -158,14 +158,22 @@ export function mostrarMenuInicial(aoIniciarNivel1, aoIniciarNivel2) {
         // Preencher com os teus dados
         const autor = 'Simão Barroso';
         const numero = 'Nº 55071';
-        const professor = 'Nuno Carapito';
+        const anoCurricular = '3.º ano';
+
+        // Professores responsáveis pela UC (acrescentar à lista se houver mais)
+        const professores = ['Nuno Carapito'];
 
         overlay.innerHTML = painel('CRÉDITOS', `
             <p><strong>Autor:</strong> ${autor}</p>
 
             <p><strong>N.º aluno:</strong> ${numero}</p>
 
-            <p><strong>Professor:</strong> ${professor}</p>
+            <p><strong>Ano curricular:</strong> ${anoCurricular}</p>
+
+            <p>
+                <strong>${professores.length > 1 ? 'Professores' : 'Professor'}:</strong>
+                ${professores.join(', ')}
+            </p>
 
             <p>
                 <strong>Curso:</strong>
@@ -178,7 +186,7 @@ export function mostrarMenuInicial(aoIniciarNivel1, aoIniciarNivel2) {
             </p>
 
             <p>
-                <strong>UC:</strong>
+                <strong>Disciplina:</strong>
                 Desenvolvimento de Jogos Web e Móveis
             </p>
 

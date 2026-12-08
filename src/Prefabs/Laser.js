@@ -20,8 +20,8 @@ function carregar(caminho) {
 }
 
 // Texturas partilhadas por todos os lasers
-const texturaBase = carregar('/assets/images/laser_base.png');
-const texturaTopo = carregar('/assets/images/laser_topo.png');
+const texturaBase = carregar('assets/images/laser_base.png');
+const texturaTopo = carregar('assets/images/laser_topo.png');
 
 // Largura dos emissores (a altura segue a proporção da imagem)
 const LARGURA_EMISSOR = 0.9;

@@ -1,5 +1,6 @@
 import SecurityTerminal from '../Prefabs/SecurityTerminal.js';
 import { criarHUD } from './Utilitarios.js';
+import som from '../Scripts/AudioManager.js';
 
 // ========================================
 // SISTEMA DE TERMINAIS
@@ -39,6 +40,7 @@ export default class SistemaTerminais {
             const terminal = this.terminalPerto();
 
             if (terminal && terminal.ativar()) {
+                som.terminal();
                 this.atualizarHUD();
                 this.atualizarMensagem();
             }

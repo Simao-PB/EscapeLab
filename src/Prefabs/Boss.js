@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import som from '../Scripts/AudioManager.js';
 
 // ========================================
 // BOSS FINAL - "SENTINELA X-01" (imagem: boss_robo.png)
@@ -121,7 +122,7 @@ export default class Boss {
         this.alturaImagem = this.larguraImagem * PROPORCAO_IMAGEM;
 
         const textura = new THREE.TextureLoader().load(
-            '/assets/images/boss_robo.png'
+            'assets/images/boss_robo.png'
         );
 
         textura.colorSpace = THREE.SRGBColorSpace;
@@ -246,6 +247,7 @@ export default class Boss {
 
         if (novoEstado === 'aviso') {
             this.yInicioAviso = this.y;
+            som.avisoBoss();
         }
     }
 
@@ -447,6 +449,7 @@ export default class Boss {
         const velocidade = fase2 ? 5.5 : 4.5;
 
         this.criarProjetil(origem, posicaoJogador, velocidade, 0);
+        som.disparoInimigo();
 
         // Na fase 2 dispara também em leque
         if (fase2) {
@@ -494,6 +497,8 @@ export default class Boss {
 
             // Criar ondas de choque para os dois lados
             const velocidadeOnda = this.estaNaFase2() ? 6 : 5;
+
+            som.explosao();
 
             this.criarOnda(this.x - this.largura / 2, -1, velocidadeOnda);
             this.criarOnda(this.x + this.largura / 2, 1, velocidadeOnda);
@@ -755,6 +760,8 @@ export default class Boss {
 
         this.atualizarHUD();
         this.limparAtaques();
+
+        som.explosaoGrande();
 
         this.mudarEstado('morrer');
     }

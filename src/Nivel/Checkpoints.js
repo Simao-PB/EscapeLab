@@ -1,4 +1,5 @@
 import Checkpoint from '../Prefabs/Checkpoint.js';
+import som from '../Scripts/AudioManager.js';
 
 // ========================================
 // SISTEMA DE CHECKPOINTS
@@ -23,6 +24,7 @@ export default class SistemaCheckpoints {
         for (const checkpoint of this.checkpoints) {
 
             if (checkpoint.verificarAtivacao(posicaoJogador)) {
+                som.checkpoint();
                 this.pontoRespawn = { x: checkpoint.x, y: Y_RESPAWN };
             }
         }

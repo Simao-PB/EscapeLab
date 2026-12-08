@@ -1,0 +1,20 @@
+ESCAPE LAB - TUTORIAIS E DOCUMENTAÇÃO CONSULTADOS
+=================================================
+
+Documentação oficial
+--------------------
+Three.js - documentação:        https://threejs.org/docs/
+Three.js - exemplos:            https://threejs.org/examples/
+Rapier (JavaScript) - guia:     https://rapier.rs/docs/user_guides/javascript/getting_started_js
+Vite - guia:                    https://vitejs.dev/guide/
+Vite - publicar a build:        https://vitejs.dev/guide/static-deploy
+MDN - Web Audio API:            https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API
+MDN - localStorage/sessionStorage: https://developer.mozilla.org/pt-PT/docs/Web/API/Window/sessionStorage
+
+Outros tutoriais/artigos consultados
+------------------------------------
+[acrescentar aqui os links de tutoriais, vídeos ou artigos que consultaste]
+
+Apoio de ferramentas de IA
+--------------------------
+[se o professor pedir, indicar aqui as ferramentas de IA usadas e para quê]

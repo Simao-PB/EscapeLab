@@ -17,7 +17,7 @@ import {
 export function criarFundo(cena, inicio, fim, tinta = 0xffffff) {
 
     const material = new THREE.MeshBasicMaterial({
-        map: carregarTextura('/assets/images/background_lab.jpg'),
+        map: carregarTextura('assets/images/background_lab.jpg'),
         color: tinta,
         depthWrite: false
     });

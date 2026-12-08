@@ -11,7 +11,7 @@ import { carregarTextura, criarColisorEstatico } from '../Nivel/Utilitarios.js';
 export function criarMaterialPlataforma() {
 
     return new THREE.MeshBasicMaterial({
-        map: carregarTextura('/assets/images/platform_lab.png'),
+        map: carregarTextura('assets/images/platform_lab.png'),
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide

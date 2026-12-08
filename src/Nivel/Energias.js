@@ -1,5 +1,6 @@
 import Energia from '../Prefabs/Collectible.js';
 import { criarHUD } from './Utilitarios.js';
+import som from '../Scripts/AudioManager.js';
 
 // ========================================
 // SISTEMA DE ENERGIAS
@@ -29,6 +30,7 @@ export default class SistemaEnergias {
         for (const energia of this.energias) {
 
             if (energia.atualizar(tempo, posicaoJogador)) {
+                som.energia();
                 this.recolhidas++;
                 this.atualizarHUD();
             }

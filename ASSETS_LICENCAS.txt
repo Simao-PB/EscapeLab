@@ -62,11 +62,14 @@ Nota: nas imagens destes três inimigos e dos emissores do laser foi removido
 o fundo quadriculado e foram redimensionadas para o jogo.
 
 
-4. ELEMENTOS DESENHADOS NO CÓDIGO
----------------------------------
+4. ELEMENTOS CRIADOS NO CÓDIGO
+------------------------------
 Energias, barras de vida, projéteis dos inimigos, bombas, ondas de choque,
 ácido, barreira da arena e menus/HUD foram criados por mim em código
 (Three.js e CSS), sem imagens externas.
+
+Sons e músicas: todos gerados em código com a Web Audio API
+(src/Scripts/AudioManager.js), sem ficheiros de áudio externos.
 
 
 5. BIBLIOTECAS

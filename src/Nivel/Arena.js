@@ -5,6 +5,7 @@ import {
     criarColisorEstatico,
     criarHUD
 } from './Utilitarios.js';
+import som from '../Scripts/AudioManager.js';
 
 // ========================================
 // ARENA DO BOSS E PORTA DE SAÍDA
@@ -79,6 +80,8 @@ export default class Arena {
 
         this.barreira.visible = false;
 
+        som.barreira();
+
         this.hud.textContent = '⚠️ BARREIRA ABERTA - ENFRENTA O BOSS';
     }
 
@@ -147,6 +150,8 @@ export default class Arena {
     abrirPorta() {
 
         this.portaAberta = true;
+
+        som.porta();
 
         this.materialPorta.map = this.texturaPortaAberta;
         this.materialPorta.needsUpdate = true;

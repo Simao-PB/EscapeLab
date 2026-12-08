@@ -1,4 +1,5 @@
 import { mostrarGameOver } from '../Scenes/GameOverScene.js';
+import som from './AudioManager.js';
 
 
 export default class GameManager {
@@ -117,6 +118,8 @@ export default class GameManager {
 
         this.atualizarHUD();
 
+        som.dano();
+
         if (this.vidas === 0) {
 
             this.fimDoJogo();
@@ -139,6 +142,9 @@ export default class GameManager {
         this.terminou = true;
         this.derrota = true;
         this.player.objeto.visible = true;
+
+        som.pararMusica();
+        som.derrota();
 
         // Deixar ver a animação de morte do robô antes do ecrã
         // (o ecrã está em Scenes/GameOverScene.js)

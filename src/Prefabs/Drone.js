@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import som from '../Scripts/AudioManager.js';
 
 // ========================================
 // IMAGEM DO DRONE (carregada uma só vez)
@@ -280,6 +281,8 @@ export default class Drone {
     // ====================================
 
     disparar(alvo) {
+
+        som.disparoInimigo();
 
         const objeto = new THREE.Mesh(
             this.geometriaProjetil,

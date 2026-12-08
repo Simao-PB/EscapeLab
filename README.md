@@ -15,6 +15,7 @@ nível e sair pela porta.
 | W, Espaço ou ⬆️ | Saltar |
 | E ou clique do rato | Disparar |
 | F | Ativar terminal |
+| M ou botão 🔊 | Ligar/desligar o som |
 
 **Objetivos de cada nível**
 
@@ -31,6 +32,12 @@ O Nível 2 só fica desbloqueado depois de concluir o Nível 1.
   **Sentinela X-01**, que dispara contra o jogador.
 - **Nível 2 — Reator:** poços de ácido, drones que voam e disparam, e o boss
   **Drone-Mãe**, que lança drones e larga bombas.
+
+## Som
+
+Todos os efeitos sonoros e as músicas (uma por nível, outra para os bosses e outra
+para o ecrã final) são gerados em código com a Web Audio API, em
+`src/Scripts/AudioManager.js`. Não são usados ficheiros de áudio externos.
 
 ## Executar o projeto
 

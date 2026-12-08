@@ -18,6 +18,9 @@ const nivel = await criarNivel({
 
     nome: 'Nível 1 - Laboratório',
 
+    // Música de fundo (ver Scripts/AudioManager.js)
+    musica: 'nivel1',
+
     // Cor por trás da imagem de fundo
     corFundo: 0x101827,
 
@@ -187,7 +190,8 @@ function mostrarComoJogar() {
                 ⬅️ ➡️ &nbsp;A / D ou setas — mover<br>
                 ⬆️ &nbsp;W, Espaço ou seta para cima — saltar<br>
                 🔫 &nbsp;E ou clique do rato — disparar<br>
-                🖥️ &nbsp;F — ativar terminal
+                🖥️ &nbsp;F — ativar terminal<br>
+                🔊 &nbsp;M — ligar/desligar o som
             </p>
 
             <p style="text-align:left">

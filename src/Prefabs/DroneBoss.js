@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 import Drone, { obterTexturaDrone } from './Drone.js';
+import som from '../Scripts/AudioManager.js';
 
 // ========================================
 // BOSS DO NÍVEL 2 - "DRONE-MÃE"
@@ -249,6 +250,7 @@ export default class DroneBoss {
 
         if (novoEstado === 'aviso') {
             this.yInicioAviso = this.y;
+            som.avisoBoss();
         }
     }
 
@@ -459,6 +461,8 @@ export default class DroneBoss {
     }
 
     lancarDrone(lado) {
+
+        som.disparoInimigo();
 
         const x = THREE.MathUtils.clamp(
             this.x + lado * 1.5,
@@ -744,6 +748,8 @@ export default class DroneBoss {
 
     criarExplosao(x, y, posicaoJogador, gameManager) {
 
+        som.explosao();
+
         const raio = 1.1;
 
         // Dano se o jogador estiver dentro da explosão
@@ -841,6 +847,8 @@ export default class DroneBoss {
                 drone.morrer();
             }
         }
+
+        som.explosaoGrande();
 
         this.mudarEstado('morrer');
     }

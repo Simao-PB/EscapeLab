@@ -1,62 +1,35 @@
 // ========================================
-// SOM E MÚSICA (Web Audio API)
+// SOM E MÚSICA
 // ----------------------------------------
-// Todos os sons e músicas são gerados aqui,
-// em código, com osciladores e ruído.
-// Não há ficheiros de áudio externos.
+// Toca os ficheiros de áudio da pasta
+// public/assets/audio/ (ver ASSETS_LICENCAS.txt).
 //
 // Uso:  import som from './AudioManager.js';
-//       som.disparo();  som.tocarMusica('nivel1');
+//       som.disparo();  som.tocarMusica('boss');
 //
 // Tecla M ou botão 🔊 no ecrã: ligar/desligar o som.
 // ========================================
 
+const PASTA_AUDIO = 'assets/audio/';
+
 const CHAVE_MUDO = 'escapeLab_somDesligado';
 
-// Frequência (Hz) de uma nota MIDI (60 = Dó central)
-function nota(midi) {
-    return 440 * Math.pow(2, (midi - 69) / 12);
-}
+// Ficheiros de áudio usados no jogo
+const FICHEIROS = {
+    disparo: 'disparo.wav',
+    salto: 'salto.wav',
+    energia: 'energia.wav',
+    vitoria: 'vitoria.wav',
+    musicaBoss: 'musica_boss.mp3'
+};
 
-// ========================================
-// MÚSICAS
-// Cada música é um padrão de 16 passos que se repete.
-// Números = notas MIDI; null = silêncio.
-// ========================================
-
+// Música de cada situação do jogo (null = sem música)
+// Para acrescentar uma música: pôr o ficheiro em FICHEIROS e o nome aqui.
 const MUSICAS = {
-
-    // Nível 1: calmo e misterioso (Lá menor)
-    nivel1: {
-        bpm: 104,
-        baixo: [45, null, 45, null, 48, null, 48, null, 43, null, 43, null, 40, null, 43, null],
-        melodia: [69, 72, 76, 72, 69, 72, 76, 79, 67, 71, 74, 71, 64, 67, 71, 74],
-        bateria: 'suave'
-    },
-
-    // Nível 2: mais tenso (Ré menor)
-    nivel2: {
-        bpm: 116,
-        baixo: [38, 38, null, 38, 41, null, 41, null, 36, 36, null, 36, 33, null, 36, null],
-        melodia: [62, 65, 69, 65, 62, 65, 70, 69, 60, 64, 67, 64, 57, 60, 64, 67],
-        bateria: 'suave'
-    },
-
-    // Luta com o boss: rápido e forte
-    boss: {
-        bpm: 150,
-        baixo: [40, 40, 52, 40, 40, 52, 43, 45, 40, 40, 52, 40, 38, 50, 39, 51],
-        melodia: [76, null, 74, 76, 79, null, 76, 74, 72, null, 71, 72, 74, null, 71, 67],
-        bateria: 'forte'
-    },
-
-    // Ecrã final: alegre (Dó maior)
-    vitoria: {
-        bpm: 120,
-        baixo: [48, null, 55, null, 53, null, 55, null, 45, null, 52, null, 53, null, 55, null],
-        melodia: [72, 76, 79, 84, 81, 79, 76, 79, 72, 76, 81, 84, 83, 79, 76, 74],
-        bateria: 'suave'
-    }
+    nivel1: null,
+    nivel2: null,
+    boss: 'musicaBoss',
+    vitoria: null
 };
 
 class AudioManager {
@@ -66,28 +39,19 @@ class AudioManager {
         this.contexto = null;
         this.desligado = this.lerPreferencia();
 
-        // Música atual
-        this.musica = null;
-        this.passo = 0;
-        this.proximoPasso = 0;
-        this.temporizador = null;
+        // Sons já prontos a tocar (AudioBuffer)
+        this.sons = {};
 
-        // Ruído branco (para explosões, passos de bateria...)
-        this.bufferRuido = null;
+        // Música a tocar neste momento
+        this.musicaAtual = null;
+        this.fonteMusica = null;
+
+        // Começar já a descarregar os ficheiros
+        this.downloads = this.descarregarFicheiros();
 
         // O browser só deixa tocar som depois de um clique/tecla
-        const desbloquear = () => this.iniciar();
-
-        window.addEventListener('pointerdown', (evento) => {
-
-            this.iniciar();
-
-            // Som de clique nos botões dos menus
-            if (evento.target.closest('button') && evento.target !== this.botao) {
-                this.clique();
-            }
-        });
-        window.addEventListener('keydown', desbloquear);
+        window.addEventListener('pointerdown', () => this.iniciar());
+        window.addEventListener('keydown', () => this.iniciar());
 
         // Tecla M: ligar/desligar o som
         window.addEventListener('keydown', (evento) => {
@@ -97,6 +61,56 @@ class AudioManager {
         });
 
         this.criarBotao();
+    }
+
+    // ====================================
+    // CARREGAR OS FICHEIROS
+    // ====================================
+
+    descarregarFicheiros() {
+
+        const downloads = {};
+
+        for (const [nome, ficheiro] of Object.entries(FICHEIROS)) {
+
+            downloads[nome] = fetch(PASTA_AUDIO + ficheiro)
+                .then(resposta => {
+                    if (!resposta.ok) {
+                        throw new Error(`HTTP ${resposta.status}`);
+                    }
+                    return resposta.arrayBuffer();
+                })
+                .catch(erro => {
+                    console.error(`Não foi possível carregar o som ${ficheiro}:`, erro);
+                    return null;
+                });
+        }
+
+        return downloads;
+    }
+
+    // Converter os ficheiros descarregados em sons prontos a tocar
+    async descodificarSons() {
+
+        for (const [nome, download] of Object.entries(this.downloads)) {
+
+            const dados = await download;
+
+            if (!dados) {
+                continue;
+            }
+
+            try {
+                this.sons[nome] = await this.contexto.decodeAudioData(dados);
+            } catch (erro) {
+                console.error(`Formato de áudio não suportado: ${FICHEIROS[nome]}`, erro);
+            }
+        }
+
+        // Se já havia música pedida, começar agora
+        if (this.musicaAtual && !this.fonteMusica) {
+            this.iniciarFonteMusica();
+        }
     }
 
     // ====================================
@@ -110,7 +124,7 @@ class AudioManager {
             const Contexto = window.AudioContext || window.webkitAudioContext;
 
             if (!Contexto) {
-                return false;
+                return;
             }
 
             this.contexto = new Contexto();
@@ -121,39 +135,19 @@ class AudioManager {
             this.volumeGeral.connect(this.contexto.destination);
 
             this.volumeMusica = this.contexto.createGain();
-            this.volumeMusica.gain.value = 0.16;
+            this.volumeMusica.gain.value = 0.35;
             this.volumeMusica.connect(this.volumeGeral);
 
             this.volumeEfeitos = this.contexto.createGain();
-            this.volumeEfeitos.gain.value = 0.45;
+            this.volumeEfeitos.gain.value = 0.7;
             this.volumeEfeitos.connect(this.volumeGeral);
 
-            this.bufferRuido = this.criarRuido();
+            this.descodificarSons();
         }
 
         if (this.contexto.state === 'suspended') {
             this.contexto.resume();
         }
-
-        return true;
-    }
-
-    criarRuido() {
-
-        const duracao = 1;
-        const buffer = this.contexto.createBuffer(
-            1,
-            this.contexto.sampleRate * duracao,
-            this.contexto.sampleRate
-        );
-
-        const dados = buffer.getChannelData(0);
-
-        for (let i = 0; i < dados.length; i++) {
-            dados[i] = Math.random() * 2 - 1;
-        }
-
-        return buffer;
     }
 
     // ====================================
@@ -216,297 +210,114 @@ class AudioManager {
     }
 
     // ====================================
-    // FUNÇÕES BASE PARA CRIAR SONS
+    // TOCAR UM EFEITO SONORO
+    // nome:       chave de FICHEIROS
+    // velocidade: 1 = normal; < 1 mais grave; > 1 mais agudo
+    // volume:     1 = normal
     // ====================================
 
-    // Só há som depois do primeiro clique/tecla do jogador
-    podeTocar() {
-        return this.contexto !== null && this.contexto.state === 'running';
-    }
+    tocar(nome, { velocidade = 1, volume = 1 } = {}) {
 
-    // Um "bip": oscilador com volume que desce até zero
-    tom({
-        tipo = 'square',
-        inicio,
-        fim = inicio,
-        duracao = 0.15,
-        volume = 0.5,
-        atraso = 0,
-        destino = this.volumeEfeitos
-    }) {
+        const buffer = this.sons[nome];
 
-        if (!this.podeTocar()) return;
-
-        const agora = this.contexto.currentTime + atraso;
-
-        const oscilador = this.contexto.createOscillator();
-        const ganho = this.contexto.createGain();
-
-        oscilador.type = tipo;
-        oscilador.frequency.setValueAtTime(inicio, agora);
-        oscilador.frequency.exponentialRampToValueAtTime(
-            Math.max(fim, 1),
-            agora + duracao
-        );
-
-        ganho.gain.setValueAtTime(volume, agora);
-        ganho.gain.exponentialRampToValueAtTime(0.001, agora + duracao);
-
-        oscilador.connect(ganho);
-        ganho.connect(destino);
-
-        oscilador.start(agora);
-        oscilador.stop(agora + duracao + 0.02);
-    }
-
-    // Ruído filtrado (explosões, impactos, pratos)
-    ruido({
-        duracao = 0.3,
-        volume = 0.5,
-        frequencia = 1000,
-        tipoFiltro = 'lowpass',
-        atraso = 0,
-        destino = this.volumeEfeitos
-    }) {
-
-        if (!this.podeTocar()) return;
-
-        const agora = this.contexto.currentTime + atraso;
+        if (!buffer || !this.contexto || this.contexto.state !== 'running') {
+            return;
+        }
 
         const fonte = this.contexto.createBufferSource();
-        fonte.buffer = this.bufferRuido;
-
-        const filtro = this.contexto.createBiquadFilter();
-        filtro.type = tipoFiltro;
-        filtro.frequency.value = frequencia;
+        fonte.buffer = buffer;
+        fonte.playbackRate.value = velocidade;
 
         const ganho = this.contexto.createGain();
-        ganho.gain.setValueAtTime(volume, agora);
-        ganho.gain.exponentialRampToValueAtTime(0.001, agora + duracao);
+        ganho.gain.value = volume;
 
-        fonte.connect(filtro);
-        filtro.connect(ganho);
-        ganho.connect(destino);
+        fonte.connect(ganho);
+        ganho.connect(this.volumeEfeitos);
 
-        fonte.start(agora);
-        fonte.stop(agora + duracao + 0.02);
+        fonte.start();
     }
 
     // ====================================
     // EFEITOS SONOROS DO JOGO
+    // Os que têm ficheiro tocam-no; alguns reutilizam
+    // um som com outro tom. Os restantes ficam em silêncio
+    // até haver um ficheiro para eles.
     // ====================================
 
-    // Tiro do jogador
-    disparo() {
-        this.tom({ tipo: 'square', inicio: 880, fim: 220, duracao: 0.09, volume: 0.18 });
-    }
+    // Jogador
+    disparo() { this.tocar('disparo', { volume: 0.6 }); }
+    salto() { this.tocar('salto', { volume: 0.8 }); }
 
-    // Salto do jogador
-    salto() {
-        this.tom({ tipo: 'square', inicio: 260, fim: 620, duracao: 0.14, volume: 0.15 });
-    }
+    // Objetivos
+    energia() { this.tocar('energia'); }
+    terminal() { this.tocar('energia', { velocidade: 0.75 }); }
+    checkpoint() { this.tocar('energia', { velocidade: 1.25, volume: 0.8 }); }
+    porta() { this.tocar('energia', { velocidade: 0.6 }); }
 
-    // Tiro acertou num inimigo
-    impacto() {
-        this.tom({ tipo: 'triangle', inicio: 300, fim: 120, duracao: 0.08, volume: 0.35 });
-        this.ruido({ duracao: 0.06, volume: 0.2, frequencia: 3000 });
-    }
+    // Inimigos (mesmo som do disparo, mais grave e mais baixo)
+    disparoInimigo() { this.tocar('disparo', { velocidade: 0.7, volume: 0.35 }); }
 
-    // Inimigo destruído
-    inimigoDestruido() {
-        this.ruido({ duracao: 0.35, volume: 0.45, frequencia: 1200 });
-        this.tom({ tipo: 'sawtooth', inicio: 400, fim: 60, duracao: 0.3, volume: 0.2 });
-    }
+    // Fim de nível
+    vitoria() { this.tocar('vitoria'); }
 
-    // Jogador perdeu uma vida
-    dano() {
-        this.tom({ tipo: 'sawtooth', inicio: 220, fim: 70, duracao: 0.35, volume: 0.35 });
-        this.ruido({ duracao: 0.15, volume: 0.25, frequencia: 800 });
-    }
-
-    // Apanhar uma energia
-    energia() {
-        this.tom({ tipo: 'square', inicio: nota(84), duracao: 0.08, volume: 0.18 });
-        this.tom({ tipo: 'square', inicio: nota(91), duracao: 0.14, volume: 0.18, atraso: 0.07 });
-    }
-
-    // Ativar um terminal
-    terminal() {
-        [72, 76, 79, 84].forEach((n, i) => {
-            this.tom({ tipo: 'triangle', inicio: nota(n), duracao: 0.12, volume: 0.3, atraso: i * 0.07 });
-        });
-    }
-
-    // Checkpoint ativado
-    checkpoint() {
-        this.tom({ tipo: 'sine', inicio: nota(76), duracao: 0.12, volume: 0.3 });
-        this.tom({ tipo: 'sine', inicio: nota(83), duracao: 0.2, volume: 0.3, atraso: 0.1 });
-    }
-
-    // Barreira da arena abriu
-    barreira() {
-        this.tom({ tipo: 'sawtooth', inicio: 110, fim: 440, duracao: 0.6, volume: 0.25 });
-        this.ruido({ duracao: 0.5, volume: 0.15, frequencia: 600, tipoFiltro: 'bandpass' });
-    }
-
-    // Aviso do boss antes de atacar
-    avisoBoss() {
-        this.tom({ tipo: 'square', inicio: 660, duracao: 0.08, volume: 0.12 });
-        this.tom({ tipo: 'square', inicio: 660, duracao: 0.08, volume: 0.12, atraso: 0.14 });
-    }
-
-    // Projétil de um inimigo/boss
-    disparoInimigo() {
-        this.tom({ tipo: 'sawtooth', inicio: 500, fim: 150, duracao: 0.15, volume: 0.15 });
-    }
-
-    // Bomba ou queda do boss no chão
-    explosao() {
-        this.ruido({ duracao: 0.5, volume: 0.6, frequencia: 500 });
-        this.tom({ tipo: 'sine', inicio: 120, fim: 40, duracao: 0.4, volume: 0.5 });
-    }
-
-    // Boss derrotado
-    explosaoGrande() {
-        for (let i = 0; i < 4; i++) {
-            this.ruido({ duracao: 0.6, volume: 0.6, frequencia: 700 - i * 120, atraso: i * 0.25 });
-            this.tom({ tipo: 'sine', inicio: 150, fim: 35, duracao: 0.5, volume: 0.45, atraso: i * 0.25 });
-        }
-    }
-
-    // Porta de saída aberta
-    porta() {
-        [60, 64, 67, 72].forEach((n, i) => {
-            this.tom({ tipo: 'square', inicio: nota(n), duracao: 0.18, volume: 0.2, atraso: i * 0.1 });
-        });
-    }
-
-    // Nível concluído / vitória
-    vitoria() {
-        [72, 76, 79, 84, 79, 84].forEach((n, i) => {
-            this.tom({ tipo: 'square', inicio: nota(n), duracao: 0.22, volume: 0.22, atraso: i * 0.13 });
-        });
-    }
-
-    // Game Over
-    derrota() {
-        [67, 63, 60, 55].forEach((n, i) => {
-            this.tom({ tipo: 'triangle', inicio: nota(n), duracao: 0.4, volume: 0.35, atraso: i * 0.28 });
-        });
-    }
-
-    // Clique nos botões dos menus
-    clique() {
-        this.tom({ tipo: 'square', inicio: 600, fim: 900, duracao: 0.05, volume: 0.12 });
-    }
+    // Sem ficheiro de áudio (ficam em silêncio)
+    impacto() {}
+    inimigoDestruido() {}
+    dano() {}
+    barreira() {}
+    avisoBoss() {}
+    explosao() {}
+    explosaoGrande() {}
+    derrota() {}
+    clique() {}
 
     // ====================================
-    // MÚSICA DE FUNDO
+    // MÚSICA DE FUNDO (em loop)
     // ====================================
 
-    tocarMusica(nome) {
+    tocarMusica(situacao) {
 
-        const musica = MUSICAS[nome];
+        const nome = MUSICAS[situacao] ?? null;
 
-        if (!musica || this.musica === musica) {
+        if (nome === this.musicaAtual) {
             return;
         }
 
-        this.musica = musica;
-        this.passo = 0;
-        this.proximoPasso = 0;
+        this.pararFonteMusica();
+        this.musicaAtual = nome;
 
-        // Agendar as notas um pouco à frente (mais preciso que setTimeout)
-        if (!this.temporizador) {
-            this.temporizador = setInterval(() => this.agendarMusica(), 25);
+        if (nome) {
+            this.iniciarFonteMusica();
         }
     }
 
     pararMusica() {
-
-        this.musica = null;
-
-        clearInterval(this.temporizador);
-        this.temporizador = null;
+        this.pararFonteMusica();
+        this.musicaAtual = null;
     }
 
-    agendarMusica() {
+    iniciarFonteMusica() {
 
-        if (!this.musica || !this.contexto || this.contexto.state !== 'running') {
+        const buffer = this.sons[this.musicaAtual];
+
+        // Ainda a carregar: começa quando estiver pronta (descodificarSons)
+        if (!buffer || !this.contexto) {
             return;
         }
 
-        const agora = this.contexto.currentTime;
-
-        // Recomeçar o relógio se a música acabou de começar
-        if (this.proximoPasso < agora) {
-            this.proximoPasso = agora + 0.05;
-        }
-
-        // Cada passo é uma semicolcheia (1/4 de batida)
-        const duracaoPasso = 60 / this.musica.bpm / 4;
-
-        while (this.proximoPasso < agora + 0.12) {
-
-            this.tocarPasso(this.passo, this.proximoPasso - agora, duracaoPasso);
-
-            this.passo = (this.passo + 1) % 16;
-            this.proximoPasso += duracaoPasso;
-        }
+        this.fonteMusica = this.contexto.createBufferSource();
+        this.fonteMusica.buffer = buffer;
+        this.fonteMusica.loop = true;
+        this.fonteMusica.connect(this.volumeMusica);
+        this.fonteMusica.start();
     }
 
-    tocarPasso(passo, atraso, duracaoPasso) {
+    pararFonteMusica() {
 
-        const musica = this.musica;
-        const destino = this.volumeMusica;
-
-        // Baixo
-        const notaBaixo = musica.baixo[passo];
-
-        if (notaBaixo !== null) {
-            this.tom({
-                tipo: 'triangle',
-                inicio: nota(notaBaixo),
-                duracao: duracaoPasso * 1.8,
-                volume: 0.9,
-                atraso,
-                destino
-            });
-        }
-
-        // Melodia (arpejo)
-        const notaMelodia = musica.melodia[passo];
-
-        if (notaMelodia !== null) {
-            this.tom({
-                tipo: 'square',
-                inicio: nota(notaMelodia),
-                duracao: duracaoPasso * 0.9,
-                volume: 0.22,
-                atraso,
-                destino
-            });
-        }
-
-        // Bateria: bombo nos tempos, pratos nos contratempos
-        if (passo % 4 === 0) {
-            this.tom({
-                tipo: 'sine',
-                inicio: 140,
-                fim: 45,
-                duracao: 0.15,
-                volume: musica.bateria === 'forte' ? 1 : 0.6,
-                atraso,
-                destino
-            });
-        }
-
-        if (musica.bateria === 'forte' && passo % 8 === 4) {
-            this.ruido({ duracao: 0.12, volume: 0.6, frequencia: 1800, tipoFiltro: 'bandpass', atraso, destino });
-        }
-
-        if (passo % 2 === 1) {
-            this.ruido({ duracao: 0.04, volume: 0.25, frequencia: 7000, tipoFiltro: 'highpass', atraso, destino });
+        if (this.fonteMusica) {
+            this.fonteMusica.stop();
+            this.fonteMusica.disconnect();
+            this.fonteMusica = null;
         }
     }
 }

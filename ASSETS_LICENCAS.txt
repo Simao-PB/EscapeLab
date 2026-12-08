@@ -1,75 +1,82 @@
 ESCAPE LAB - ORIGEM E LICENÇAS DOS ASSETS
 =========================================
 
-Todos os elementos do jogo são da minha autoria ou disponibilizados gratuitamente
-por terceiros. Para cada asset de terceiros indica-se a hiperligação e a licença.
-
->>> PREENCHER OS CAMPOS "[...]" ANTES DE ENTREGAR <<<
-(Se uma imagem foi feita por mim ou gerada com uma ferramenta de IA,
- escrever isso no campo "Fonte" e indicar a ferramenta usada.)
+Todos os elementos do jogo são da minha autoria, gerados por mim com uma
+ferramenta de IA, ou disponibilizados gratuitamente por terceiros.
+Para os assets de terceiros indica-se a hiperligação e a licença.
 
 
 1. PERSONAGEM PRINCIPAL (robô do jogador)
 -----------------------------------------
 Ficheiros: public/assets/images/robot/ (Idle, Run, Jump, Shoot, RunShoot,
            JumpShoot, Dead e Bullets)
-Fonte:     [link]
-Licença:   [licença]
+Nome:      "The Robot - Free Sprite"
+Autor:     pzUH
+Fonte:     https://opengameart.org/content/the-robot-free-sprite
+Licença:   CC0 1.0 (domínio público)
+           https://creativecommons.org/publicdomain/zero/1.0/
 
 
-2. CENÁRIO
-----------
-background_lab.jpg  (fundo do laboratório)
-  Fonte:   [link]
-  Licença: [licença]
+2. IMAGENS GERADAS POR MIM COM IA (Google Gemini)
+------------------------------------------------
+Ferramenta: Google Gemini - https://gemini.google.com/
 
-platform_lab.png  (plataformas)
-  Fonte:   [link]
-  Licença: [licença]
+As imagens seguintes foram geradas por mim com o Google Gemini para este jogo.
+Depois foram redimensionadas e, nalgumas, foi removido o fundo.
 
-door_locked.png / door_unlocked.png  (porta de saída)
-  Fonte:   [link]
-  Licença: [licença]
+Cenário:
+  background_lab.jpg                     fundo do laboratório
+  platform_lab.png                       plataformas
+  door_locked.png / door_unlocked.png    porta de saída
+  checkpoint_off.png / checkpoint_on.png checkpoints
+  terminal_off.png / terminal_on.png     terminais de segurança
+  laser_topo.png / laser_base.png        emissores dos lasers
 
-checkpoint_off.png / checkpoint_on.png  (checkpoints)
-  Fonte:   [link]
-  Licença: [licença]
-
-terminal_off.png / terminal_on.png  (terminais de segurança)
-  Fonte:   [link]
-  Licença: [licença]
-
-laser_topo.png / laser_base.png  (emissores dos lasers)
-  Fonte:   [link]
-  Licença: [licença]
+Inimigos e bosses:
+  robo_terrestre.png                     robôs terrestres
+  drone.png                              drones e boss Drone-Mãe (Nível 2)
+  boss_robo.png                          boss Sentinela X-01 (Nível 1)
 
 
-3. INIMIGOS E BOSSES
---------------------
-robo_terrestre.png  (robôs terrestres)
-  Fonte:   [link]
-  Licença: [licença]
-
-drone.png  (drones e boss Drone-Mãe do Nível 2)
-  Fonte:   [link]
-  Licença: [licença]
-
-boss_robo.png  (boss Sentinela X-01 do Nível 1)
-  Fonte:   [link]
-  Licença: [licença]
-
-Nota: nas imagens destes três inimigos e dos emissores do laser foi removido
-o fundo quadriculado e foram redimensionadas para o jogo.
-
-
-4. ELEMENTOS CRIADOS NO CÓDIGO
+3. ELEMENTOS CRIADOS NO CÓDIGO
 ------------------------------
 Energias, barras de vida, projéteis dos inimigos, bombas, ondas de choque,
 ácido, barreira da arena e menus/HUD foram criados por mim em código
 (Three.js e CSS), sem imagens externas.
 
-Sons e músicas: todos gerados em código com a Web Audio API
-(src/Scripts/AudioManager.js), sem ficheiros de áudio externos.
+
+4. SONS E MÚSICA (Freesound - https://freesound.org/)
+-----------------------------------------------------
+Pasta: public/assets/audio/
+
+vitoria.wav  (fim de nível)
+  Autor:   LittleRobotSoundFactory
+  Fonte:   https://freesound.org/people/LittleRobotSoundFactory/sounds/274182/
+  Licença: Creative Commons Attribution 4.0 (CC BY 4.0)
+           https://creativecommons.org/licenses/by/4.0/
+
+energia.wav  (apanhar energia; também usado nos terminais, checkpoints e porta)
+  Autor:   cabled_mess
+  Fonte:   https://freesound.org/people/cabled_mess/sounds/350876/
+  Licença: Creative Commons 0 (CC0 - domínio público)
+           https://creativecommons.org/publicdomain/zero/1.0/
+
+salto.wav  (salto do jogador)
+  Autor:   plasterbrain
+  Fonte:   https://freesound.org/people/plasterbrain/sounds/399095/
+  Licença: Creative Commons 0 (CC0 - domínio público)
+           https://creativecommons.org/publicdomain/zero/1.0/
+
+disparo.wav  (disparo do jogador e dos inimigos)
+  Fonte:   Freesound (https://freesound.org/) - não foi possível encontrar
+           o link da página original deste som.
+
+musica_boss.mp3  (música da luta com os bosses)
+  Fonte:   Freesound (https://freesound.org/) - não foi possível encontrar
+           o link da página original desta música.
+
+Nota: a música do boss foi convertida para MP3 e o som do salto de FLAC
+para WAV, para ocuparem menos espaço e funcionarem em todos os browsers.
 
 
 5. BIBLIOTECAS

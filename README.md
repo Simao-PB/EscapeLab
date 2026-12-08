@@ -35,9 +35,9 @@ O Nível 2 só fica desbloqueado depois de concluir o Nível 1.
 
 ## Som
 
-Todos os efeitos sonoros e as músicas (uma por nível, outra para os bosses e outra
-para o ecrã final) são gerados em código com a Web Audio API, em
-`src/Scripts/AudioManager.js`. Não são usados ficheiros de áudio externos.
+Os sons e a música estão em `public/assets/audio/` e são tocados por
+`src/Scripts/AudioManager.js` (Web Audio API). A música do boss toca durante a
+luta com os bosses. Origem dos sons: ver `ASSETS_LICENCAS.txt`.
 
 ## Executar o projeto
 

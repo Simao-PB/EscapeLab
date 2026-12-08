@@ -89,12 +89,14 @@ export function criarOverlay(id, corBorda, conteudo) {
         background:rgba(2,7,18,.94);
         padding:20px;
         box-sizing:border-box;
+        overflow-y:auto;
     `;
 
     overlay.innerHTML = `
         <div
             class="painel-ecran-jogo"
             style="
+                margin:auto;
                 background:#091a2d;
                 border:2px solid ${corBorda};
                 color:white;

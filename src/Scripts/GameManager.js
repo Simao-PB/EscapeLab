@@ -16,6 +16,9 @@ export default class GameManager {
 
         this.terminou = false;
 
+        // true quando o jogador perde todas as vidas
+        this.derrota = false;
+
         // HUD das vidas
         this.hud = document.getElementById('vidas-hud');
 
@@ -134,9 +137,11 @@ export default class GameManager {
         if (this.terminou) return;
 
         this.terminou = true;
+        this.derrota = true;
         this.player.objeto.visible = true;
 
-        // O ecrã está em Scenes/GameOverScene.js
-        mostrarGameOver();
+        // Deixar ver a animação de morte do robô antes do ecrã
+        // (o ecrã está em Scenes/GameOverScene.js)
+        setTimeout(mostrarGameOver, 1300);
     }
 }

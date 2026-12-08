@@ -165,6 +165,11 @@ function mostrarIntroducao() {
                 ☣️ Cuidado com os poços de ácido e os drones!
             </p>
 
+            <p style="text-align:left; font-size:14px; color:#c8d5e8">
+                Controlos: A/D ou setas — mover · W/Espaço — saltar ·
+                E/clique — disparar · F — ativar terminal
+            </p>
+
             <button id="comecar-nivel2" class="botao-ecran-jogo">
                 ▶ COMEÇAR
             </button>

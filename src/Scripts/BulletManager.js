@@ -16,7 +16,7 @@ export default class BulletManager {
         const loader = new THREE.TextureLoader();
 
         this.textura = loader.load(
-            '/assets/images/robot/Bullets/Bullet_000.png',
+            'assets/images/robot/Bullets/Bullet_000.png',
             undefined,
             undefined,
             (erro) => {

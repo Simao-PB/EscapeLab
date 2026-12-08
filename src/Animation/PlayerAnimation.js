@@ -17,7 +17,8 @@ export default class PlayerAnimation {
             Jump: { frames: 10, fps: 10 },
             Shoot: { frames: 4, fps: 12 },
             RunShoot: { frames: 9, fps: 12 },
-            JumpShoot: { frames: 5, fps: 12 }
+            JumpShoot: { frames: 5, fps: 12 },
+            Dead: { frames: 10, fps: 14 }
         };
 
         this.animacoes = {};
@@ -36,7 +37,7 @@ export default class PlayerAnimation {
                 const ficheiro = `${nome} (${i}).png`;
 
                 const caminho =
-                    `/assets/images/robot/${nome}/${encodeURIComponent(ficheiro)}`;
+                    `assets/images/robot/${nome}/${encodeURIComponent(ficheiro)}`;
 
                 const textura = loader.load(
                     caminho,
@@ -121,6 +122,35 @@ export default class PlayerAnimation {
         ) % config.frames;
 
         const textura = this.animacoes[this.estado][indice];
+
+        if (this.sprite.material.map !== textura) {
+            this.sprite.material.map = textura;
+            this.sprite.material.needsUpdate = true;
+        }
+    }
+
+    // ====================================
+    // ANIMAÇÃO DE MORTE (Game Over)
+    // Toca uma só vez e fica no último frame.
+    // ====================================
+
+    atualizarMorte(delta) {
+
+        if (this.estado !== 'Dead') {
+            this.estado = 'Dead';
+            this.tempo = 0;
+        }
+
+        this.tempo += delta;
+
+        const config = this.configuracoes.Dead;
+
+        const indice = Math.min(
+            Math.floor(this.tempo * config.fps),
+            config.frames - 1
+        );
+
+        const textura = this.animacoes.Dead[indice];
 
         if (this.sprite.material.map !== textura) {
             this.sprite.material.map = textura;

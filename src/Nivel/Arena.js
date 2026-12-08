@@ -122,8 +122,8 @@ export default class Arena {
 
     criarPorta(cena) {
 
-        this.texturaPortaFechada = carregarTextura('/assets/images/door_locked.png');
-        this.texturaPortaAberta = carregarTextura('/assets/images/door_unlocked.png');
+        this.texturaPortaFechada = carregarTextura('assets/images/door_locked.png');
+        this.texturaPortaAberta = carregarTextura('assets/images/door_unlocked.png');
 
         this.materialPorta = new THREE.MeshBasicMaterial({
             map: this.texturaPortaFechada,

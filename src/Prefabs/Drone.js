@@ -12,7 +12,7 @@ export function obterTexturaDrone() {
     if (!texturaDrone) {
 
         texturaDrone = new THREE.TextureLoader().load(
-            '/assets/images/drone.png'
+            'assets/images/drone.png'
         );
 
         texturaDrone.colorSpace = THREE.SRGBColorSpace;
@@ -28,6 +28,12 @@ export function obterTexturaDrone() {
 // - Quando o jogador está perto, dispara
 //   projéteis apontados a ele
 // - Tem vida e barra de vida, como o Enemy
+//
+// Estados de animação:
+//   voar     -> balança e vira-se para o jogador
+//   avisar   -> o olho pisca a laranja antes de disparar
+//   dano     -> pisca a branco
+//   morrer   -> cai a rodar e desaparece
 // ========================================
 
 export default class Drone {

@@ -279,6 +279,13 @@ export async function criarNivel(config) {
 
         const delta = Math.min(clock.getDelta(), 0.05);
 
+        // Game Over: só a animação de morte do robô continua
+        if (gameManager.derrota) {
+            player.animacao.atualizarMorte(delta);
+            renderer.render(cena, camera);
+            return;
+        }
+
         // Esperar pelo início ou fim do jogo
         if (!jogoIniciado || gameManager.terminou) {
             renderer.render(cena, camera);

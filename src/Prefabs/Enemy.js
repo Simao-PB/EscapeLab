@@ -8,7 +8,7 @@ function obterTexturaRobo() {
     if (!texturaRobo) {
 
         texturaRobo = new THREE.TextureLoader().load(
-            '/assets/images/robo_terrestre.png'
+            'assets/images/robo_terrestre.png'
         );
 
         texturaRobo.colorSpace = THREE.SRGBColorSpace;
@@ -41,8 +41,15 @@ export default class Enemy {
         this.limiteDireito = x + distanciaPatrulha;
 
         this.tempo = 0;
-        this.tempoDano = 0;
-        this.tempoMorte = 0;
+
+        // Estado de animação atual (ver atualizar)
+        this.estado = 'patrulhar';
+        this.tempoEstado = 0;
+        this.virou = false;
+
+        // Escala usada nas animações de virar
+        this.escalaX = 1;
+        this.escalaY = 1;
 
         // Grupo principal (posição)
         this.objeto = new THREE.Group();
@@ -150,61 +157,142 @@ export default class Enemy {
         this.barraVida.visible = visivel;
     }
 
+    // ====================================
+    // ESTADOS DE ANIMAÇÃO
+    // ------------------------------------
+    // patrulhar -> anda e vibra (motor ligado), inclinado para a frente
+    // virar     -> para no fim do caminho e "encolhe" ao dar a volta
+    // dano      -> recua um pouco e pisca a branco
+    // morrer    -> encolhe e desaparece
+    // ====================================
+
+    mudarEstado(novoEstado) {
+        this.estado = novoEstado;
+        this.tempoEstado = 0;
+        this.virou = false;
+    }
+
     atualizar(delta) {
 
-        // Pequena animação de morte
-        if (!this.ativo) {
-
-            if (this.tempoMorte > 0) {
-
-                this.tempoMorte -= delta;
-
-                const t = Math.max(0, this.tempoMorte / 0.35);
-
-                this.objeto.scale.set(t, t, 1);
-                this.materialCorpo.opacity = t;
-
-                if (this.tempoMorte <= 0) {
-                    this.scene.remove(this.objeto);
-                }
-            }
-
-            return;
-        }
-
         this.tempo += delta;
+        this.tempoEstado += delta;
 
-        this.x += this.direcao *
-                  this.velocidade * delta;
+        switch (this.estado) {
 
-        if (this.x <= this.limiteEsquerdo) {
+            case 'patrulhar':
+                this.estadoPatrulhar(delta);
+                break;
 
-            this.x = this.limiteEsquerdo;
-            this.direcao = 1;
+            case 'virar':
+                this.estadoVirar();
+                break;
 
-        } else if (this.x >= this.limiteDireito) {
+            case 'dano':
+                this.estadoDano(delta);
+                break;
 
-            this.x = this.limiteDireito;
-            this.direcao = -1;
+            case 'morrer':
+                this.estadoMorrer(delta);
+                return;
+
+            default:
+                // 'morto': já não está na cena
+                return;
         }
 
         this.objeto.position.x = this.x;
+        this.visual.scale.x = this.direcao * this.escalaX;
+        this.visual.scale.y = this.escalaY;
 
-        // Pequena vibração do motor
+        // Piscar a branco quando leva dano
+        this.materialBrilho.opacity = this.estado === 'dano' ? 0.7 : 0;
+    }
+
+    estadoPatrulhar(delta) {
+
+        this.x += this.direcao * this.velocidade * delta;
+
+        // Chegou ao fim do caminho: parar e dar a volta
+        if (this.x <= this.limiteEsquerdo || this.x >= this.limiteDireito) {
+
+            this.x = THREE.MathUtils.clamp(
+                this.x,
+                this.limiteEsquerdo,
+                this.limiteDireito
+            );
+
+            this.mudarEstado('virar');
+            return;
+        }
+
+        // Vibração do motor e inclinação para a frente
         this.objeto.position.y =
             this.y + Math.abs(Math.sin(this.tempo * 18)) * 0.02;
 
-        this.visual.scale.x = this.direcao;
+        this.visual.rotation.z = -0.04 + Math.sin(this.tempo * 9) * 0.02;
 
-        // Piscar a branco quando leva dano
-        if (this.tempoDano > 0) {
+        this.escalaX = 1;
+        this.escalaY = 1;
+    }
 
-            this.tempoDano -= delta;
-            this.materialBrilho.opacity = 0.7;
+    estadoVirar() {
 
-        } else {
+        const duracao = 0.35;
+        const t = Math.min(1, this.tempoEstado / duracao);
 
-            this.materialBrilho.opacity = 0;
+        // Encolhe na horizontal a meio da volta e troca de lado
+        this.escalaX = Math.abs(Math.cos(t * Math.PI));
+        this.escalaY = 1 + Math.sin(t * Math.PI) * 0.06;
+
+        this.visual.rotation.z = 0;
+        this.objeto.position.y = this.y;
+
+        if (t >= 0.5 && !this.virou) {
+            this.direcao *= -1;
+            this.virou = true;
+        }
+
+        if (t >= 1) {
+            this.virou = false;
+            this.mudarEstado('patrulhar');
+        }
+    }
+
+    estadoDano(delta) {
+
+        const duracao = 0.2;
+
+        // Recuar para trás (empurrado pelo tiro)
+        this.x = THREE.MathUtils.clamp(
+            this.x - this.direcao * 1.5 * delta,
+            this.limiteEsquerdo,
+            this.limiteDireito
+        );
+
+        // Tremer e inclinar para trás
+        this.visual.rotation.z = 0.12;
+        this.objeto.position.y = this.y + (Math.random() - 0.5) * 0.04;
+
+        this.escalaX = 1;
+        this.escalaY = 1;
+
+        if (this.tempoEstado >= duracao) {
+            this.mudarEstado('patrulhar');
+        }
+    }
+
+    estadoMorrer(delta) {
+
+        const duracao = 0.35;
+        const t = Math.max(0, 1 - this.tempoEstado / duracao);
+
+        this.objeto.scale.set(t, t, 1);
+        this.materialCorpo.opacity = t;
+        this.visual.rotation.z += 6 * delta;
+
+        if (t <= 0) {
+            this.scene.remove(this.objeto);
+            this.estado = 'morto';
         }
     }
 
@@ -213,19 +301,20 @@ export default class Enemy {
         if (!this.ativo) return;
 
         this.vida -= dano;
-        this.tempoDano = 0.15;
 
         this.atualizarBarraVida();
 
         if (this.vida <= 0) {
             this.morrer();
+        } else {
+            this.mudarEstado('dano');
         }
     }
 
     morrer() {
 
         this.ativo = false;
-        this.tempoMorte = 0.35;
+        this.mudarEstado('morrer');
 
         this.barraFundo.visible = false;
         this.barraVida.visible = false;

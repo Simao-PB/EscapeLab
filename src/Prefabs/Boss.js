@@ -121,7 +121,7 @@ export default class Boss {
         this.alturaImagem = this.larguraImagem * PROPORCAO_IMAGEM;
 
         const textura = new THREE.TextureLoader().load(
-            '/assets/images/boss_robo.png'
+            'assets/images/boss_robo.png'
         );
 
         textura.colorSpace = THREE.SRGBColorSpace;

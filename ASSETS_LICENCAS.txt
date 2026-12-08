@@ -45,12 +45,35 @@ Energias, barras de vida, projéteis dos inimigos, bombas, ondas de choque,
 (Three.js e CSS), sem imagens externas.
 
 
-4. SONS E MÚSICA
-----------------
-Ficheiros: public/assets/audio/ (disparo.wav, salto.wav, energia.wav,
-           vitoria.wav e musica_boss.mp3)
-Fonte:     Freesound - https://freesound.org/
-Autor:     Little Robot
+4. SONS E MÚSICA (Freesound - https://freesound.org/)
+-----------------------------------------------------
+Pasta: public/assets/audio/
+
+vitoria.wav  (fim de nível)
+  Autor:   LittleRobotSoundFactory
+  Fonte:   https://freesound.org/people/LittleRobotSoundFactory/sounds/274182/
+  Licença: Creative Commons Attribution 4.0 (CC BY 4.0)
+           https://creativecommons.org/licenses/by/4.0/
+
+energia.wav  (apanhar energia; também usado nos terminais, checkpoints e porta)
+  Autor:   cabled_mess
+  Fonte:   https://freesound.org/people/cabled_mess/sounds/350876/
+  Licença: Creative Commons 0 (CC0 - domínio público)
+           https://creativecommons.org/publicdomain/zero/1.0/
+
+salto.wav  (salto do jogador)
+  Autor:   plasterbrain
+  Fonte:   https://freesound.org/people/plasterbrain/sounds/399095/
+  Licença: Creative Commons 0 (CC0 - domínio público)
+           https://creativecommons.org/publicdomain/zero/1.0/
+
+disparo.wav  (disparo do jogador e dos inimigos)
+  Fonte:   [link]
+  Licença: [licença]
+
+musica_boss.mp3  (música da luta com os bosses)
+  Fonte:   [link]
+  Licença: [licença]
 
 Nota: a música do boss foi convertida para MP3 e o som do salto de FLAC
 para WAV, para ocuparem menos espaço e funcionarem em todos os browsers.

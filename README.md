@@ -36,8 +36,8 @@ O Nível 2 só fica desbloqueado depois de concluir o Nível 1.
 ## Som
 
 Os sons e a música estão em `public/assets/audio/` e são tocados por
-`src/Scripts/AudioManager.js` (Web Audio API). A música do boss toca durante a
-luta com os bosses. Origem dos sons: ver `ASSETS_LICENCAS.txt`.
+`src/Scripts/AudioManager.js` (Web Audio API). Os níveis têm música de fundo,
+que muda para a música do boss na arena; no Game Over toca o som de derrota. Origem dos sons: ver `ASSETS_LICENCAS.txt`.
 
 ## Executar o projeto
 

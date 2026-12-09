@@ -71,12 +71,21 @@ disparo.wav  (disparo do jogador e dos inimigos)
   Fonte:   Freesound (https://freesound.org/) - não foi possível encontrar
            o link da página original deste som.
 
+musica_nivel.mp3  (música de fundo dos dois níveis)
+  Fonte:   Freesound (https://freesound.org/) - não foi possível encontrar
+           o link da página original desta música.
+
+derrota.wav  (Game Over)
+  Fonte:   Freesound (https://freesound.org/) - não foi possível encontrar
+           o link da página original deste som.
+
 musica_boss.mp3  (música da luta com os bosses)
   Fonte:   Freesound (https://freesound.org/) - não foi possível encontrar
            o link da página original desta música.
 
-Nota: a música do boss foi convertida para MP3 e o som do salto de FLAC
-para WAV, para ocuparem menos espaço e funcionarem em todos os browsers.
+Nota: as músicas foram convertidas para MP3, o som do salto de FLAC para WAV
+e o som de derrota para WAV de 16 bits, para ocuparem menos espaço e
+funcionarem em todos os browsers.
 
 
 5. BIBLIOTECAS

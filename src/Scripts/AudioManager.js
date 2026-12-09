@@ -20,14 +20,16 @@ const FICHEIROS = {
     salto: 'salto.wav',
     energia: 'energia.wav',
     vitoria: 'vitoria.wav',
+    derrota: 'derrota.wav',
+    musicaNivel: 'musica_nivel.mp3',
     musicaBoss: 'musica_boss.mp3'
 };
 
 // Música de cada situação do jogo (null = sem música)
 // Para acrescentar uma música: pôr o ficheiro em FICHEIROS e o nome aqui.
 const MUSICAS = {
-    nivel1: null,
-    nivel2: null,
+    nivel1: 'musicaNivel',
+    nivel2: 'musicaNivel',
     boss: 'musicaBoss',
     vitoria: null
 };
@@ -257,8 +259,9 @@ class AudioManager {
     // Inimigos (mesmo som do disparo, mais grave e mais baixo)
     disparoInimigo() { this.tocar('disparo', { velocidade: 0.7, volume: 0.35 }); }
 
-    // Fim de nível
+    // Fim de nível e Game Over
     vitoria() { this.tocar('vitoria'); }
+    derrota() { this.tocar('derrota'); }
 
     // Sem ficheiro de áudio (ficam em silêncio)
     impacto() {}
@@ -268,7 +271,6 @@ class AudioManager {
     avisoBoss() {}
     explosao() {}
     explosaoGrande() {}
-    derrota() {}
     clique() {}
 
     // ====================================
